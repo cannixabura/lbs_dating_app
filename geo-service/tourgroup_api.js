@@ -19,6 +19,7 @@
 // 團員的位置不會給團主；集合點是團主放的座標；「我迷路了」是團員自己按下才傳一次。
 // ============================================================================
 
+const crypto = require('crypto');
 const tg = require('./tourgroup');
 
 const COLOR_DOT = { violet: '🟣', pink: '🩷', blue: '🔵', teal: '🩵', green: '🟢', gold: '🟡', orange: '🟠', red: '🔴' };
@@ -63,6 +64,29 @@ function create(d) {
         const langs = uids.length ? await d.pipe(uids.map((u) => ['HGET', tg.KEY.lang, u])).catch(() => []) : [];
         return d.push(uids, title, body, data, { ...opts, langs });
     };
+
+    // 主畫面小工具：簽章金鑰存在 Redis（第一次用到時產生，所有 function 執行個體共用）
+    let wsecretCache = null;
+    async function widgetSecret() {
+        if (wsecretCache) return wsecretCache;
+        let v = await d.cmd(['GET', tg.KEY.wsecret]);
+        if (!v) {
+            await d.cmd(['SET', tg.KEY.wsecret, crypto.randomBytes(tg.WIDGET_SECRET_BYTES).toString('base64url'), 'NX']);
+            v = await d.cmd(['GET', tg.KEY.wsecret]);
+        }
+        wsecretCache = v || null;
+        return wsecretCache;
+    }
+    /** 集合、點名、解散後：對有放小工具的人送無聲推播，App 在背景更新小工具（失敗不影響主流程） */
+    async function widgetSync(uids, code) {
+        try {
+            const list = [...new Set(uids)];
+            if (!list.length) return;
+            const flags = await d.pipe(list.map((u) => ['HGET', tg.KEY.wuser, u]));
+            const want = list.filter((u, i) => flags[i]);
+            if (want.length) await push(want, '', '', { type: 'tgroup_wsync', code }, { silent: true });
+        } catch (e) { console.warn('[旅行團] 小工具同步推播失敗:', e.message); }
+    }
 
     async function load(code) {
         if (!tg.isCode(code)) return null;
@@ -298,6 +322,10 @@ function create(d) {
         view.cast = tg.castLive(cast, now) && forMe(cast)
             ? { id: cast.id, by: cast.by, byName: nameOf(cast.by), sub: cast.sub, at: cast.at, until: cast.until, mine: cast.by === uid }
             : null;
+        // 主畫面小工具的動作憑證（「收到」「我到了」；只綁定這個人在這一團，解散後一天失效）
+        const wexp = g.endsAt + 86400000;
+        const wsec = await widgetSecret().catch(() => null);
+        if (wsec) view.wtoken = { uid, code, exp: wexp, t: tg.widgetSign(wsec, uid, code, wexp) };
         if (staff) {
             view.qr = tg.groupLink(code, g.qrVer, g.invite);
             view.invite = g.invite || null;
@@ -364,12 +392,46 @@ function create(d) {
         }
     }
 
+    /** 主畫面小工具的按鈕：{ action: 'widget', op: 'ack'|'here', id: 集合或點名 id, uid, code, exp, t } */
+    async function widgetAction(body, res) {
+        const fail = (code, status = 200) => res.status(status).json({ success: false, code });
+        try {
+            const now = clock();
+            if (!tg.WIDGET_OPS.includes(body.op) || typeof body.id !== 'string') return fail('bad_request', 400);
+            if (!tg.widgetCheck(await widgetSecret(), body, now)) return fail('unauthorized', 401);
+            const { uid, code } = body;
+            if ((await d.cmd(['GET', tg.KEY.of(uid)])) !== code) return fail('not_in_group');
+            const g = await load(code);
+            if (!g || !tg.isOpen(g, now)) return fail('ended');
+            if (tg.isStaff(g, uid)) return fail('bad_request');
+            await d.pipe([['HSET', tg.KEY.seen(code), uid, String(now)], ['ZADD', tg.KEY.pingDue, String(now + tg.PING_EVERY_MS), `${code}|${uid}`]]).catch(() => 0);
+            if (body.op === 'ack') {
+                const call = await json(tg.KEY.call(code));
+                if (!call || call.id !== body.id) return fail('ended');
+                if (call.sub !== null && call.sub !== undefined) {
+                    const mine = (await members(code)).find((m) => m.uid === uid);
+                    if (!mine || (mine.sub ?? null) !== call.sub) return fail('not_target');
+                }
+                await d.cmd(['HSET', tg.KEY.acks(code), uid, 'ack']);
+            } else {
+                const roll = await json(tg.KEY.roll(code));
+                if (!roll || roll.id !== body.id) return fail('ended');
+                await d.cmd(['HSET', tg.KEY.answers(code), uid, 'here']);
+            }
+            return res.status(200).json({ success: true });
+        } catch (e) {
+            console.error('[旅行團] 小工具按鈕失敗:', e);
+            return fail('busy', 500);
+        }
+    }
+
     async function handle(req, res) {
         if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
         if ((req.body || {}).action === 'card') {
             const card = await publicCardOf(String(req.body.slug || '')).catch(() => null);
             return res.status(200).json(card ? { success: true, card } : { success: false, code: 'not_found' });
         }
+        if ((req.body || {}).action === 'widget') return widgetAction(req.body, res);
         const lang = d.langOf(req);
         const uid = await d.verifyCaller(req);
         if (!uid) return res.status(401).json({ success: false, error: d.localize(lang, '未授權') });
@@ -386,6 +448,8 @@ function create(d) {
             await d.pipe([
                 ['HSET', tg.KEY.seen(myCode), uid, String(now)], ['EXPIRE', tg.KEY.seen(myCode), String(14 * 86400)],
                 ['ZADD', tg.KEY.pingDue, String(now + tg.PING_EVERY_MS), `${myCode}|${uid}`],
+                // App 回報有沒有放主畫面小工具（status 帶 w: 1）：有的人在集合、點名、解散時會收到無聲推播
+                ...(action === 'status' ? [body.w === 1 ? ['HSET', tg.KEY.wuser, uid, '1'] : ['HDEL', tg.KEY.wuser, uid]] : []),
             ]).catch(() => 0);
         }
         if (action === 'pong') return res.status(200).json({ success: true });
@@ -670,6 +734,7 @@ function create(d) {
                     ['SADD', tg.KEY.activeCalls, code],
                 ]);
                 await push(targets, title(g), tg.callText(made.call, now), { type: 'tgroup_call', code, callId: made.call.id }, { urgent: true });
+                await widgetSync([...targets, ...[g.host, ...(g.cohosts || [])]], code);
                 return ok();
             }
 
@@ -738,7 +803,9 @@ function create(d) {
             }
 
             if (action === 'call_done') {
+                const ended = await json(tg.KEY.call(code));
                 await d.pipe([['DEL', tg.KEY.call(code), tg.KEY.acks(code), tg.KEY.arrive(code), tg.KEY.late(code)], ['SREM', tg.KEY.activeCalls, code]]);
+                if (ended) await widgetSync([...(ended.targets || []), ...[g.host, ...(g.cohosts || [])]], code);
                 return ok();
             }
 
@@ -748,6 +815,7 @@ function create(d) {
                 const roll = { id: now.toString(36), sentAt: now, sub: tg.normSub(body.sub), targets };
                 await d.pipe([['SET', tg.KEY.roll(code), JSON.stringify(roll), 'EX', ttlFor(g, now)], ['DEL', tg.KEY.answers(code)]]);
                 await push(targets, title(g), '點名：到了請按「我到了」', { type: 'tgroup_roll', code, rollId: roll.id }, { urgent: true });
+                await widgetSync([...targets, ...[g.host, ...(g.cohosts || [])]], code);
                 return ok();
             }
 
@@ -1141,6 +1209,7 @@ function create(d) {
                 const list = await members(code);
                 await destroy(code, list);
                 await push(list.filter((m) => m.uid !== uid).map((m) => m.uid), title(g), '這一團已經解散，謝謝這幾天一起同行。', { type: 'tgroup_end', code });
+                await widgetSync(list.filter((m) => m.uid !== uid).map((m) => m.uid), code);
                 return res.status(200).json({ success: true, group: null });
             }
 

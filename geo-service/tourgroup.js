@@ -163,6 +163,8 @@ const KEY = {
     stopDue: 'tgroup_stop_due', // 有序集合：「團代碼|集合點 id」→ 集合前 15 分鐘提醒的時間
     invite: (inv) => `tgroup_invite:${inv}`, // 邀請碼 → 團代碼（跟著團一起到期；換新 QR code 時刪掉舊的）
     inviteFails: (uid) => `tgroup_invfail:${uid}`, // 每人輸錯邀請碼的次數（一小時）
+    wsecret: 'tgroup_wsecret', // 主畫面小工具動作憑證的簽章金鑰（第一次用到時產生）
+    wuser: 'tgroup_wuser', // 有放主畫面小工具的人（uid → 1）：集合、點名、解散時送無聲推播讓小工具更新
     build: 'tgroup_build', // 每位使用者 App 的 build 號（App 每次呼叫帶 X-App-Build）
     aiImports: (code) => `tgroup_aiimp:${code}`, // 這一團用了幾次艾婭匯入
     thanked: (code) => `tgroup_thanked:${code}`, // hash「送的人|收的人」→ 1（每團每人對每位領隊送一次）
@@ -1028,7 +1030,26 @@ function callText(call, now) {
     return mins > 0 ? `${hm} 集合，還有 ${mins} 分鐘，打開 App 看集合點` : '現在集合，打開 App 看集合點';
 }
 
+// ---------- 主畫面小工具的動作憑證 ----------
+// 小工具（iOS WidgetKit／Android App Widget）沒有 Firebase 登入，按「收到」「我到了」時用這個憑證證明身分。
+// 憑證只綁定「這個人在這一團」、到解散後一天失效，而且只能做 WIDGET_OPS 這兩個動作；外洩最多只能幫他按收到。
+const WIDGET_OPS = ['ack', 'here'];
+const WIDGET_SECRET_BYTES = 32;
+function widgetSign(secret, uid, code, exp) {
+    return crypto.createHmac('sha256', String(secret)).update(`tw1|${uid}|${code}|${exp}`).digest('base64url');
+}
+/** 驗證小工具送來的憑證：{ uid, code, exp, t } */
+function widgetCheck(secret, b, now) {
+    if (!secret || !b || typeof b.uid !== 'string' || !b.uid || b.uid.length > 128 || !isCode(b.code)) return false;
+    const exp = Number(b.exp);
+    if (!Number.isFinite(exp) || exp <= now || typeof b.t !== 'string') return false;
+    const want = Buffer.from(widgetSign(secret, b.uid, b.code, exp));
+    const got = Buffer.from(b.t);
+    return want.length === got.length && crypto.timingSafeEqual(want, got);
+}
+
 module.exports = {
+    WIDGET_OPS, WIDGET_SECRET_BYTES, widgetSign, widgetCheck,
     FREE_LIMIT, PAID_LIMIT, MAX_DAYS, FREE_DAYS, DAYS_PER_PASS, MAX_LEAD_DAYS, PASS_PRODUCT, DAYS_PRODUCT, PRODUCTS, BUNDLE_ID, PLAY_PACKAGE, LINK_BASE, CODE_LENGTH, VOUCHER_LENGTH,
     MAX_NAME, MAX_PLACE, MAX_NOTE, MAX_COHOSTS, MAX_SUBS, MAX_SUB_NAME, MAX_ANN, MAX_ANN_LEN, MAX_STOPS, MAX_NICK, MAX_BUBBLE, MAX_MSG, MAX_MSGS, MSG_RATE, POS_FRESH_MS, PRESENCE_STALE_MS, PING_EVERY_MS, COLORS,
     REMIND_EVERY_MS, REMIND_MAX, CALL_LEAD_MAX_MS, PRE_REMIND_MS, PRE_REMIND_MIN_LEAD_MS, MAX_LINKS, CALL_LINGER_MS, ANSWERS, LOST_TTL_MS, VOUCHER_TTL_DAYS, DEFAULT_TZ, KEY, THANKS_MIN_BUILD, MAX_WIFI, MAX_BREAKFAST, MAX_ROOM, MARKED, MAX_THANK, MAX_THANKS_KEPT, THANK_FROM_MS, ENDED_TTL_S, AI_IMPORTS, MAX_IMPORT_TEXT,

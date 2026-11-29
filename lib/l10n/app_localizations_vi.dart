@@ -3949,4 +3949,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'Bạn đã hỏi 5 câu trong buổi này';
+
+  @override
+  String get widgetAiyaTitle => 'Lời AIYA hôm nay';
+
+  @override
+  String get widgetInboxTitle => 'Hộp thư';
+
+  @override
+  String get widgetGlimmers => 'Tia sáng';
+
+  @override
+  String get widgetInboxEmpty => 'Chưa có gì mới';
+
+  @override
+  String get widgetQuiet => 'Thành phố đêm nay thật yên';
+
+  @override
+  String get widgetNoCity =>
+      'Mở ứng dụng và check-in để xem tâm trạng thành phố';
 }

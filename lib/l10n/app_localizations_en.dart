@@ -4045,4 +4045,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'You\'ve asked 5 questions in this assembly';
+
+  @override
+  String get widgetAiyaTitle => 'AIYA\'s line today';
+
+  @override
+  String get widgetInboxTitle => 'Inbox';
+
+  @override
+  String get widgetGlimmers => 'Glimmers';
+
+  @override
+  String get widgetInboxEmpty => 'Nothing new right now';
+
+  @override
+  String get widgetQuiet => 'The city is quiet tonight';
+
+  @override
+  String get widgetNoCity =>
+      'Open the app and check in to see your city\'s mood';
 }

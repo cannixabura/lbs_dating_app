@@ -845,7 +845,7 @@ function interpretInstructions(a, b) {
 
 module.exports = {
     MODEL, PRICE, FREE_PER_DAY, MAX_PER_DAY, SESSION_MS, SESSION_TTL_S, MAX_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS,
-    MONTHLY_FREE_BUDGET_USD, DAILY_FREE_BUDGET_MICRO, CONSENT_VERSION, EXPRESSIONS, PACKS, KEY, PERSONA, REPLY_SCHEMA,
+    MONTHLY_FREE_BUDGET_USD, DAILY_FREE_BUDGET_MICRO, CONSENT_VERSION, EXPRESSIONS, PACKS, KEY, PERSONA, LANG_NAMES, REPLY_SCHEMA,
     FRIEND_PRODUCT, FRIEND_PER_DAY, FRIEND_SESSION_MS, FRIEND_MAX_TURNS, TRIAL_MS, TRIAL_CHATS, trialState,
     dayKey, costMicro, decideOpen, sessionLimits, sessionAlive, sessionView, friendActive, appleFriend, googleFriend, contextText, visibleLength, cleanInput, fullWidthPunct, cjkPunct, parseReply,
     mentionsCrisis, hotline, applePack, googlePack, partialReply, streamSafe, STREAM_HOLD,

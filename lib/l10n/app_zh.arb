@@ -2375,5 +2375,29 @@
         "type": "int"
       }
     }
+  },
+  "widgetAiyaTitle": "艾婭今日一句",
+  "@widgetAiyaTitle": {
+    "description": "Home-screen widget text"
+  },
+  "widgetInboxTitle": "收件匣",
+  "@widgetInboxTitle": {
+    "description": "Home-screen widget text"
+  },
+  "widgetGlimmers": "微光",
+  "@widgetGlimmers": {
+    "description": "Home-screen widget text"
+  },
+  "widgetInboxEmpty": "目前沒有新的訊息",
+  "@widgetInboxEmpty": {
+    "description": "Home-screen widget text"
+  },
+  "widgetQuiet": "今晚的城市很安靜",
+  "@widgetQuiet": {
+    "description": "Home-screen widget text"
+  },
+  "widgetNoCity": "打開 App 打卡，看看城市的心情",
+  "@widgetNoCity": {
+    "description": "Home-screen widget text"
   }
 }

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">城市低語</string>
+    <string name="widget_city_mood_name">城市心情天氣</string>
+    <string name="widget_city_mood_desc">今晚城市裡的匿名心情比例</string>
+    <string name="widget_aiya_name">艾婭今日一句</string>
+    <string name="widget_aiya_desc">艾婭每天對你說的一句話</string>
+    <string name="widget_inbox_name">收件匣</string>
+    <string name="widget_inbox_desc">等你的微光、禮物與低語穿越</string>
 </resources>

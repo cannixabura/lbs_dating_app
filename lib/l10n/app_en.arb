@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "Mark answered",
   "asmAskReopen": "Mark unanswered",
   "asmAskHide": "Hide",
-  "asmAskTooMany": "You've asked 5 questions in this assembly"
+  "asmAskTooMany": "You've asked 5 questions in this assembly",
+  "widgetAiyaTitle": "AIYA's line today",
+  "widgetInboxTitle": "Inbox",
+  "widgetGlimmers": "Glimmers",
+  "widgetInboxEmpty": "Nothing new right now",
+  "widgetQuiet": "The city is quiet tonight",
+  "widgetNoCity": "Open the app and check in to see your city's mood"
 }

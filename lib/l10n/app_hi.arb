@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "जवाब दिया गया चिह्नित करें",
   "asmAskReopen": "बिना जवाब पर वापस करें",
   "asmAskHide": "छिपाएँ",
-  "asmAskTooMany": "आप इस सभा में 5 सवाल पूछ चुके हैं"
+  "asmAskTooMany": "आप इस सभा में 5 सवाल पूछ चुके हैं",
+  "widgetAiyaTitle": "आज AIYA की बात",
+  "widgetInboxTitle": "इनबॉक्स",
+  "widgetGlimmers": "चमक",
+  "widgetInboxEmpty": "अभी कुछ नया नहीं",
+  "widgetQuiet": "आज शहर शांत है",
+  "widgetNoCity": "ऐप खोलें और चेक इन करके शहर का मूड देखें"
 }

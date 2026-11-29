@@ -22,6 +22,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'home_widgets.dart';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_storage/firebase_storage.dart'; // 🌟 新增：雲端儲存
 import 'package:image_picker/image_picker.dart'; // 🌟 新增：圖片選擇器
@@ -441,6 +442,7 @@ class _BlankCanvasScreenState extends State<BlankCanvasScreen> with WidgetsBindi
     _myMood = widget.initialMood; 
     _loadProfileData(); 
     _loadEmptyCardDay();
+    HomeWidgets.refreshLabels();
     _coolingSystem.loadRejections();
     _loadBeaconPrefs();
     _loadMoodPlaces();
@@ -554,6 +556,7 @@ class _BlankCanvasScreenState extends State<BlankCanvasScreen> with WidgetsBindi
     if (pos == null) return;
     _checkInRequested = false;
     setState(() { _checkInPosition = pos; _emptyCardDismissed = _emptyCardSeenDay == _today(); });
+    HomeWidgets.onCheckIn(pos.latitude, pos.longitude); // 桌面 Widget：只記下城市代號
     if (!_locationServicesStarted) {
       _locationServicesStarted = true;
       _initPresence();
@@ -2910,6 +2913,7 @@ class _BlankCanvasScreenState extends State<BlankCanvasScreen> with WidgetsBindi
       await _presenceRef.onDisconnect().cancel();
       final response = await http.post(Uri.parse(_deleteAccountUrl), headers: await _authHeaders(), body: '{}');
       if (response.statusCode != 200) throw Exception('deleteAccount ${response.statusCode}');
+      await HomeWidgets.clear();
     } catch (e) {
       debugPrint('delete account failed: $e');
       // 失敗時恢復正常運作

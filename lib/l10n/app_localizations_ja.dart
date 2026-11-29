@@ -3777,4 +3777,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'この集会ではすでに 5 件質問しました';
+
+  @override
+  String get widgetAiyaTitle => 'アイヤの今日のひとこと';
+
+  @override
+  String get widgetInboxTitle => '受信箱';
+
+  @override
+  String get widgetGlimmers => 'ひかり';
+
+  @override
+  String get widgetInboxEmpty => '新しいお知らせはありません';
+
+  @override
+  String get widgetQuiet => '今夜の街は静か';
+
+  @override
+  String get widgetNoCity => 'アプリでチェックインして街の気分を見よう';
 }

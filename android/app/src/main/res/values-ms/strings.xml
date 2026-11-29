@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">Cuaca mood kota</string>
+    <string name="widget_city_mood_desc">Campuran mood tanpa nama di kota malam ini</string>
+    <string name="widget_aiya_name">Kata AIYA hari ini</string>
+    <string name="widget_aiya_desc">Satu ayat daripada AIYA setiap hari</string>
+    <string name="widget_inbox_name">Peti masuk</string>
+    <string name="widget_inbox_desc">Cahaya, hadiah dan bisikan masa untuk anda</string>
 </resources>

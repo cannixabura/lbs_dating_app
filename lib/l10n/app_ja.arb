@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "回答済みにする",
   "asmAskReopen": "未回答に戻す",
   "asmAskHide": "非表示",
-  "asmAskTooMany": "この集会ではすでに 5 件質問しました"
+  "asmAskTooMany": "この集会ではすでに 5 件質問しました",
+  "widgetAiyaTitle": "アイヤの今日のひとこと",
+  "widgetInboxTitle": "受信箱",
+  "widgetGlimmers": "ひかり",
+  "widgetInboxEmpty": "新しいお知らせはありません",
+  "widgetQuiet": "今夜の街は静か",
+  "widgetNoCity": "アプリでチェックインして街の気分を見よう"
 }

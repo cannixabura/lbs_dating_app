@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "Marcar como respondida",
   "asmAskReopen": "Marcar como não respondida",
   "asmAskHide": "Ocultar",
-  "asmAskTooMany": "Você já fez 5 perguntas nesta assembleia"
+  "asmAskTooMany": "Você já fez 5 perguntas nesta assembleia",
+  "widgetAiyaTitle": "A frase da AIYA hoje",
+  "widgetInboxTitle": "Caixa de entrada",
+  "widgetGlimmers": "Brilhos",
+  "widgetInboxEmpty": "Nada novo por enquanto",
+  "widgetQuiet": "A cidade está quieta hoje",
+  "widgetNoCity": "Abra o app e faça check-in para ver o clima da cidade"
 }

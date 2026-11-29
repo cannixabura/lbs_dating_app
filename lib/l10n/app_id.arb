@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "Tandai sudah dijawab",
   "asmAskReopen": "Tandai belum dijawab",
   "asmAskHide": "Sembunyikan",
-  "asmAskTooMany": "Kamu sudah bertanya 5 kali di pertemuan ini"
+  "asmAskTooMany": "Kamu sudah bertanya 5 kali di pertemuan ini",
+  "widgetAiyaTitle": "Kata AIYA hari ini",
+  "widgetInboxTitle": "Kotak masuk",
+  "widgetGlimmers": "Cahaya",
+  "widgetInboxEmpty": "Belum ada yang baru",
+  "widgetQuiet": "Kota sepi malam ini",
+  "widgetNoCity": "Buka aplikasi dan check-in untuk lihat suasana kota"
 }

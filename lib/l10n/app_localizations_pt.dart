@@ -4052,4 +4052,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'Você já fez 5 perguntas nesta assembleia';
+
+  @override
+  String get widgetAiyaTitle => 'A frase da AIYA hoje';
+
+  @override
+  String get widgetInboxTitle => 'Caixa de entrada';
+
+  @override
+  String get widgetGlimmers => 'Brilhos';
+
+  @override
+  String get widgetInboxEmpty => 'Nada novo por enquanto';
+
+  @override
+  String get widgetQuiet => 'A cidade está quieta hoje';
+
+  @override
+  String get widgetNoCity =>
+      'Abra o app e faça check-in para ver o clima da cidade';
 }

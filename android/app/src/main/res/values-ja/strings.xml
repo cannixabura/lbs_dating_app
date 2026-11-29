@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">街の気分予報</string>
+    <string name="widget_city_mood_desc">今夜の街の匿名の気分の割合</string>
+    <string name="widget_aiya_name">アイヤの今日のひとこと</string>
+    <string name="widget_aiya_desc">アイヤから毎日ひとこと</string>
+    <string name="widget_inbox_name">受信箱</string>
+    <string name="widget_inbox_desc">あなたを待つひかり・ギフト・手紙</string>
 </resources>

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">Thời tiết tâm trạng</string>
+    <string name="widget_city_mood_desc">Tỉ lệ tâm trạng ẩn danh trong thành phố đêm nay</string>
+    <string name="widget_aiya_name">Lời AIYA hôm nay</string>
+    <string name="widget_aiya_desc">Mỗi ngày một lời từ AIYA</string>
+    <string name="widget_inbox_name">Hộp thư</string>
+    <string name="widget_inbox_desc">Tia sáng, quà và lời thì thầm đang chờ bạn</string>
 </resources>

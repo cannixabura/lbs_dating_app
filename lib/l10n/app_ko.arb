@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "답변 완료로 표시",
   "asmAskReopen": "미답변으로 되돌리기",
   "asmAskHide": "숨기기",
-  "asmAskTooMany": "이 집회에서 이미 질문 5개를 했어요"
+  "asmAskTooMany": "이 집회에서 이미 질문 5개를 했어요",
+  "widgetAiyaTitle": "아이야의 오늘 한마디",
+  "widgetInboxTitle": "받은 편지함",
+  "widgetGlimmers": "빛",
+  "widgetInboxEmpty": "새 소식이 없어요",
+  "widgetQuiet": "오늘 밤 도시는 조용해요",
+  "widgetNoCity": "앱에서 체크인하고 도시의 기분을 확인해요"
 }

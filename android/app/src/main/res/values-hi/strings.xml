@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">शहर का मूड मौसम</string>
+    <string name="widget_city_mood_desc">आज रात शहर के गुमनाम मूड का हिस्सा</string>
+    <string name="widget_aiya_name">आज AIYA की बात</string>
+    <string name="widget_aiya_desc">हर दिन AIYA की एक बात</string>
+    <string name="widget_inbox_name">इनबॉक्स</string>
+    <string name="widget_inbox_desc">आपका इंतज़ार करती चमक, तोहफ़े और फुसफुसाहटें</string>
 </resources>

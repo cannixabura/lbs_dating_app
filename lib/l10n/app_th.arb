@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "ทำเครื่องหมายว่าตอบแล้ว",
   "asmAskReopen": "เปลี่ยนเป็นยังไม่ตอบ",
   "asmAskHide": "ซ่อน",
-  "asmAskTooMany": "คุณถามครบ 5 คำถามในการชุมนุมนี้แล้ว"
+  "asmAskTooMany": "คุณถามครบ 5 คำถามในการชุมนุมนี้แล้ว",
+  "widgetAiyaTitle": "คำพูดของไอยาวันนี้",
+  "widgetInboxTitle": "กล่องข้อความ",
+  "widgetGlimmers": "แสงเล็กๆ",
+  "widgetInboxEmpty": "ยังไม่มีอะไรใหม่",
+  "widgetQuiet": "คืนนี้เมืองเงียบสงบ",
+  "widgetNoCity": "เปิดแอปแล้วเช็กอินเพื่อดูอารมณ์ของเมือง"
 }

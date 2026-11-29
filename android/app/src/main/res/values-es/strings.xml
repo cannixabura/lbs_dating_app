@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">Clima de ánimo de la ciudad</string>
+    <string name="widget_city_mood_desc">La mezcla anónima de ánimos en tu ciudad hoy</string>
+    <string name="widget_aiya_name">La frase de AIYA hoy</string>
+    <string name="widget_aiya_desc">Una frase de AIYA cada día</string>
+    <string name="widget_inbox_name">Bandeja de entrada</string>
+    <string name="widget_inbox_desc">Destellos, regalos y susurros que te esperan</string>
 </resources>

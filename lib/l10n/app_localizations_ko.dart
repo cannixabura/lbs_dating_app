@@ -3800,4 +3800,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get asmAskTooMany => '이 집회에서 이미 질문 5개를 했어요';
+
+  @override
+  String get widgetAiyaTitle => '아이야의 오늘 한마디';
+
+  @override
+  String get widgetInboxTitle => '받은 편지함';
+
+  @override
+  String get widgetGlimmers => '빛';
+
+  @override
+  String get widgetInboxEmpty => '새 소식이 없어요';
+
+  @override
+  String get widgetQuiet => '오늘 밤 도시는 조용해요';
+
+  @override
+  String get widgetNoCity => '앱에서 체크인하고 도시의 기분을 확인해요';
 }

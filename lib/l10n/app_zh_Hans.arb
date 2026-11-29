@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "标成已回答",
   "asmAskReopen": "改回未回答",
   "asmAskHide": "隐藏",
-  "asmAskTooMany": "这场你已经问了 5 题"
+  "asmAskTooMany": "这场你已经问了 5 题",
+  "widgetAiyaTitle": "艾娅今日一句",
+  "widgetInboxTitle": "收件箱",
+  "widgetGlimmers": "微光",
+  "widgetInboxEmpty": "目前没有新的消息",
+  "widgetQuiet": "今晚的城市很安静",
+  "widgetNoCity": "打开 App 打卡，看看城市的心情"
 }

@@ -3959,4 +3959,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'คุณถามครบ 5 คำถามในการชุมนุมนี้แล้ว';
+
+  @override
+  String get widgetAiyaTitle => 'คำพูดของไอยาวันนี้';
+
+  @override
+  String get widgetInboxTitle => 'กล่องข้อความ';
+
+  @override
+  String get widgetGlimmers => 'แสงเล็กๆ';
+
+  @override
+  String get widgetInboxEmpty => 'ยังไม่มีอะไรใหม่';
+
+  @override
+  String get widgetQuiet => 'คืนนี้เมืองเงียบสงบ';
+
+  @override
+  String get widgetNoCity => 'เปิดแอปแล้วเช็กอินเพื่อดูอารมณ์ของเมือง';
 }

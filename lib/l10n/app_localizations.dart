@@ -6722,6 +6722,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'這場你已經問了 5 題'**
   String get asmAskTooMany;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'艾婭今日一句'**
+  String get widgetAiyaTitle;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'收件匣'**
+  String get widgetInboxTitle;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'微光'**
+  String get widgetGlimmers;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有新的訊息'**
+  String get widgetInboxEmpty;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'今晚的城市很安靜'**
+  String get widgetQuiet;
+
+  /// Home-screen widget text
+  ///
+  /// In zh, this message translates to:
+  /// **'打開 App 打卡，看看城市的心情'**
+  String get widgetNoCity;
 }
 
 class _AppLocalizationsDelegate

@@ -1100,5 +1100,11 @@
   "asmAskAnswered": "Đánh dấu đã trả lời",
   "asmAskReopen": "Chuyển về chưa trả lời",
   "asmAskHide": "Ẩn",
-  "asmAskTooMany": "Bạn đã hỏi 5 câu trong buổi này"
+  "asmAskTooMany": "Bạn đã hỏi 5 câu trong buổi này",
+  "widgetAiyaTitle": "Lời AIYA hôm nay",
+  "widgetInboxTitle": "Hộp thư",
+  "widgetGlimmers": "Tia sáng",
+  "widgetInboxEmpty": "Chưa có gì mới",
+  "widgetQuiet": "Thành phố đêm nay thật yên",
+  "widgetNoCity": "Mở ứng dụng và check-in để xem tâm trạng thành phố"
 }

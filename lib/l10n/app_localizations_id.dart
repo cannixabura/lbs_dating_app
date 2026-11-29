@@ -3963,4 +3963,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'Kamu sudah bertanya 5 kali di pertemuan ini';
+
+  @override
+  String get widgetAiyaTitle => 'Kata AIYA hari ini';
+
+  @override
+  String get widgetInboxTitle => 'Kotak masuk';
+
+  @override
+  String get widgetGlimmers => 'Cahaya';
+
+  @override
+  String get widgetInboxEmpty => 'Belum ada yang baru';
+
+  @override
+  String get widgetQuiet => 'Kota sepi malam ini';
+
+  @override
+  String get widgetNoCity =>
+      'Buka aplikasi dan check-in untuk lihat suasana kota';
 }

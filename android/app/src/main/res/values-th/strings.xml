@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">สภาพอารมณ์ของเมือง</string>
+    <string name="widget_city_mood_desc">สัดส่วนอารมณ์แบบไม่ระบุตัวตนในเมืองคืนนี้</string>
+    <string name="widget_aiya_name">คำพูดของไอยาวันนี้</string>
+    <string name="widget_aiya_desc">ไอยาส่งหนึ่งประโยคให้ทุกวัน</string>
+    <string name="widget_inbox_name">กล่องข้อความ</string>
+    <string name="widget_inbox_desc">แสง ของขวัญ และเสียงกระซิบที่รอคุณอยู่</string>
 </resources>

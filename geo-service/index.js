@@ -15,6 +15,7 @@ const whisper = require("./whisper");
 const { maskBlockedTerms, isDisallowed } = require("./contentfilter");
 const demo = require("./demo");
 const demoCity = require("./demo_city");
+const widget = require("./widget");
 const betasignup = require("./betasignup");
 const gathering = require("./gathering");
 const publicmood = require("./publicmood");
@@ -22,6 +23,7 @@ const timewhisper = require("./timewhisper");
 const placenote = require("./placenote");
 const beacon = require("./beacon");
 const { langOf, localize } = require("./i18n");
+const i18n = require("./i18n");
 const parallel = require("./parallel");
 const quantum = require("./quantum");
 const orbs = require("./orbs");
@@ -3029,6 +3031,9 @@ exports.deleteAccount = onRequest({ region: "asia-southeast1", secrets: UPSTASH_
       const hostingGid = (await db.ref(`hosting/${uid}`).once("value")).val();
       if (hostingGid) await endGathering(hostingGid, 'host_left');
       const [quantumOrd, quantumRegion] = (await sendUpstashCommand(["HMGET", quantum.KEY.seat(uid), "ord", "region"])) || [];
+      // 桌面 Widget 的金鑰
+      const widgetKey = await sendUpstashCommand(["GET", widget.KEY.ofUid(uid)]);
+      if (widgetKey) await sendUpstashPipeline([["DEL", widget.KEY.widget(widgetKey)], ["DEL", widget.KEY.ofUid(uid)]]);
       await sendUpstashPipeline([["ZREM", "city_users", uid], ["ZREM", parallel.GEO_KEY, uid], ["DEL", `user_data:${uid}`], ["DEL", orbs.growthKey(uid)], ["SREM", demo.REVIEWERS_KEY, uid], ["DEL", `demo_anchor:${uid}`], ["DEL", aiya.KEY.session(uid)],
           ...(await quantumReleaseCommands([{ uid, ord: quantumOrd ?? null, region: quantumRegion }]))]);
       const myWhispers = (await sendUpstashCommand(["SMEMBERS", `whispers_by:${uid}`])) || [];
@@ -3206,6 +3211,25 @@ exports.betaSignup = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SEC
   });
 });
 
+/** 城市心情天氣（20 公里、24 小時、只算真人），快取 5 分鐘 */
+async function cityMoodAt(lat, lng) {
+    const key = citymood.cacheKey(lat, lng);
+    const cached = await sendUpstashCommand(["GET", key]);
+    if (cached) return { summary: JSON.parse(cached), cached: true };
+    const members = await sendUpstashCommand([
+        "GEOSEARCH", "city_users", "FROMLONLAT", lng.toString(), lat.toString(),
+        "BYRADIUS", String(citymood.CITY_RADIUS_KM), "km", "COUNT", String(CITY_MOOD_MAX_PEOPLE),
+    ]);
+    const uids = Array.isArray(members) ? members.filter(Boolean) : [];
+    const rows = uids.length ? await sendUpstashPipeline(uids.map((u) => ["HMGET", `user_data:${u}`, "mood", "timestamp", "hidden"])) : [];
+    const people = rows
+        .filter((r) => r && r[2] !== "1")
+        .map(([mood, ts]) => ({ mood, lastSeen: parseInt(ts || "0", 10) }));
+    const summary = citymood.summarize(people, Date.now());
+    await sendUpstashCommand(["SET", key, JSON.stringify(summary), "EX", String(CITY_MOOD_CACHE_SECONDS)]);
+    return { summary, cached: false };
+}
+
 exports.getCityMood = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SECRETS }, (req, res) => {
   cors(req, res, async () => {
     if (req.method !== "POST") return res.status(405).send("Method Not Allowed");
@@ -3214,24 +3238,9 @@ exports.getCityMood = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SE
     const { lat, lng } = req.body;
     if (!isValidCoordinate(lat, lng)) return res.status(400).json({ success: false, error: localize(langOf(req), "座標格式錯誤") });
 
-    const key = citymood.cacheKey(lat, lng);
     try {
-      const cached = await sendUpstashCommand(["GET", key]);
-      if (cached) return res.status(200).json({ success: true, data: JSON.parse(cached), cached: true });
-
-      const members = await sendUpstashCommand([
-          "GEOSEARCH", "city_users", "FROMLONLAT", lng.toString(), lat.toString(),
-          "BYRADIUS", String(citymood.CITY_RADIUS_KM), "km", "COUNT", String(CITY_MOOD_MAX_PEOPLE),
-      ]);
-      const uids = Array.isArray(members) ? members.filter(Boolean) : [];
-      const rows = await sendUpstashPipeline(uids.map((u) => ["HMGET", `user_data:${u}`, "mood", "timestamp", "hidden"]));
-      const people = rows
-          .filter((r) => r && r[2] !== "1")
-          .map(([mood, ts]) => ({ mood, lastSeen: parseInt(ts || "0", 10) }));
-      const summary = citymood.summarize(people, Date.now());
-
-      await sendUpstashCommand(["SET", key, JSON.stringify(summary), "EX", String(CITY_MOOD_CACHE_SECONDS)]);
-      res.status(200).json({ success: true, data: summary });
+      const { summary, cached } = await cityMoodAt(lat, lng);
+      res.status(200).json({ success: true, data: summary, ...(cached ? { cached: true } : {}) });
     } catch (error) {
       console.error('getCityMood failed:', error);
       res.status(500).json({ success: false, error: localize(langOf(req), "讀取失敗") });
@@ -4004,6 +4013,94 @@ exports.beacon = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SECRETS
     } catch (error) {
       console.error(`beacon ${action} failed:`, error);
       res.status(500).json({ success: false, error: localize(langOf(req), "城市燈塔暫時無法使用，請稍後再試。") });
+    }
+  });
+});
+
+// ============================================================================
+// API：桌面 Widget —— action: register（App 登入後取得金鑰）/ feed（Widget 每 30～60 分鐘讀一次）
+//   feed 不需要 Firebase 登入：城市心情與艾婭今日一句是公開的匿名資料；收件匣數量要帶金鑰
+// ============================================================================
+async function widgetLine(cityId, lang) {
+    const tz = parallel.utcOffsetMinutes(cityId);
+    const part = widget.dayPart(tz), day = widget.localDay(tz);
+    const key = widget.KEY.line(day, lang, part);
+    const cached = await sendUpstashCommand(["GET", key]);
+    if (cached) return cached;
+    // 同一句只讓一個執行個體產生，其他人先用備用句
+    const locked = await sendUpstashCommand(["SET", widget.KEY.lineLock(day, lang, part), "1", "NX", "EX", "60"]);
+    if (locked !== "OK") return widget.fallbackLine(lang, part);
+    try {
+        const r = await claude().messages.create({
+            model: aiya.MODEL, max_tokens: 2000, output_config: { effort: "low" },
+            system: widget.LINE_SYSTEM,
+            messages: [{ role: "user", content: widget.linePrompt(aiya.LANG_NAMES[lang] || "English", part, `${day}-${part}`) }],
+        }, { timeout: 15000 });
+        const block = r.content.find((b) => b.type === "text");
+        const line = widget.cleanLine(block && block.text);
+        if (!line) {
+            // 不快取備用句：下一次再試著產生
+            console.error("widget line unusable:", lang, part, r.stop_reason, JSON.stringify(r.content).slice(0, 300));
+            await sendUpstashCommand(["DEL", widget.KEY.lineLock(day, lang, part)]);
+            return widget.fallbackLine(lang, part);
+        }
+        await sendUpstashCommand(["SET", key, line, "EX", String(widget.LINE_TTL_SECONDS)]);
+        return line;
+    } catch (e) {
+        console.error("widget line failed:", e.message);
+        return widget.fallbackLine(lang, part);
+    }
+}
+
+async function widgetInbox(uid) {
+    const db = admin.database();
+    const now = Date.now();
+    const [resonance, gifts, timeWhispers] = await Promise.all([
+        db.ref(`resonance/${uid}`).once("value"),
+        db.ref("gifts").orderByChild("to").equalTo(uid).once("value"),
+        db.ref(`timeWhispers/${uid}`).once("value"),
+    ]);
+    return widget.inboxCounts({ resonance: resonance.val(), gifts: gifts.val(), timeWhispers: timeWhispers.val(), now });
+}
+
+exports.widget = onRequest({ region: "asia-southeast1", secrets: [...UPSTASH_SECRETS, ANTHROPIC_KEY] }, (req, res) => {
+  cors(req, res, async () => {
+    if (req.method !== "POST") return res.status(405).send("Method Not Allowed");
+    const lang = langOf(req);
+    const { action } = req.body || {};
+    try {
+      if (action === "register") {
+        const uid = await verifyCaller(req);
+        if (!uid) return res.status(401).json({ success: false, error: localize(lang, "未授權") });
+        let key = await sendUpstashCommand(["GET", widget.KEY.ofUid(uid)]);
+        if (!widget.validKey(key)) {
+          key = widget.newKey();
+          await sendUpstashPipeline([["SET", widget.KEY.widget(key), uid], ["SET", widget.KEY.ofUid(uid), key]]);
+        }
+        // 城市代號：只用來讓 Widget 顯示城市心情，伺服器不另外保存
+        const { lat, lng } = req.body;
+        const c = isValidCoordinate(lat, lng) ? parallel.cityOf(lat, lng) : null;
+        return res.status(200).json({ success: true, key, city: c ? c.id : null });
+      }
+      if (action === "feed") {
+        const { city, key } = req.body;
+        const c = parallel.CITY_BY_ID[city];
+        const lineLang = i18n.LANGS.includes(lang) ? lang : "en";
+        const [mood, line, uid] = await Promise.all([
+          c ? cityMoodAt(c.lat, c.lng).then((r) => r.summary) : null,
+          widgetLine(c ? c.id : "taipei", lineLang),
+          widget.validKey(key) ? sendUpstashCommand(["GET", widget.KEY.widget(key)]) : null,
+        ]);
+        const inbox = uid ? await widgetInbox(uid) : null;
+        return res.status(200).json({ success: true, data: {
+          city: c ? { id: c.id, name: parallel.nameOf(c.id, lang) } : null,
+          mood, line, inbox, at: Date.now(),
+        } });
+      }
+      res.status(400).json({ success: false, error: localize(lang, "未知的操作") });
+    } catch (error) {
+      console.error("widget failed:", error);
+      res.status(500).json({ success: false, error: localize(lang, "讀取失敗") });
     }
   });
 });

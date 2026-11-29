@@ -3718,6 +3718,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get asmAskTooMany => '這場你已經問了 5 題';
+
+  @override
+  String get widgetAiyaTitle => '艾婭今日一句';
+
+  @override
+  String get widgetInboxTitle => '收件匣';
+
+  @override
+  String get widgetGlimmers => '微光';
+
+  @override
+  String get widgetInboxEmpty => '目前沒有新的訊息';
+
+  @override
+  String get widgetQuiet => '今晚的城市很安靜';
+
+  @override
+  String get widgetNoCity => '打開 App 打卡，看看城市的心情';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7433,4 +7451,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get asmAskTooMany => '这场你已经问了 5 题';
+
+  @override
+  String get widgetAiyaTitle => '艾娅今日一句';
+
+  @override
+  String get widgetInboxTitle => '收件箱';
+
+  @override
+  String get widgetGlimmers => '微光';
+
+  @override
+  String get widgetInboxEmpty => '目前没有新的消息';
+
+  @override
+  String get widgetQuiet => '今晚的城市很安静';
+
+  @override
+  String get widgetNoCity => '打开 App 打卡，看看城市的心情';
 }

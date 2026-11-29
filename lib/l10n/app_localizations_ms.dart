@@ -3982,4 +3982,23 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get asmAskTooMany =>
       'Anda sudah bertanya 5 soalan dalam perhimpunan ini';
+
+  @override
+  String get widgetAiyaTitle => 'Kata AIYA hari ini';
+
+  @override
+  String get widgetInboxTitle => 'Peti masuk';
+
+  @override
+  String get widgetGlimmers => 'Cahaya';
+
+  @override
+  String get widgetInboxEmpty => 'Tiada yang baharu';
+
+  @override
+  String get widgetQuiet => 'Kota sunyi malam ini';
+
+  @override
+  String get widgetNoCity =>
+      'Buka aplikasi dan daftar masuk untuk lihat mood kota';
 }

@@ -10,5 +10,9 @@
 	<array>
 		<string>applinks:mood-whisper-f7de9.web.app</string>
 	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.softchip.moodwhisper</string>
+	</array>
 </dict>
 </plist>

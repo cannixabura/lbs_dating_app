@@ -4031,4 +4031,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get asmAskTooMany => 'आप इस सभा में 5 सवाल पूछ चुके हैं';
+
+  @override
+  String get widgetAiyaTitle => 'आज AIYA की बात';
+
+  @override
+  String get widgetInboxTitle => 'इनबॉक्स';
+
+  @override
+  String get widgetGlimmers => 'चमक';
+
+  @override
+  String get widgetInboxEmpty => 'अभी कुछ नया नहीं';
+
+  @override
+  String get widgetQuiet => 'आज शहर शांत है';
+
+  @override
+  String get widgetNoCity => 'ऐप खोलें और चेक इन करके शहर का मूड देखें';
 }

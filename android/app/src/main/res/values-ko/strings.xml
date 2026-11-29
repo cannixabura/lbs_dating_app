@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mood Whisper</string>
+    <string name="widget_city_mood_name">도시 기분 날씨</string>
+    <string name="widget_city_mood_desc">오늘 밤 도시의 익명 기분 비율</string>
+    <string name="widget_aiya_name">아이야의 오늘 한마디</string>
+    <string name="widget_aiya_desc">매일 아이야가 건네는 한마디</string>
+    <string name="widget_inbox_name">받은 편지함</string>
+    <string name="widget_inbox_desc">기다리는 빛, 선물, 시간의 속삭임</string>
 </resources>

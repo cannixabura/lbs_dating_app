@@ -12,8 +12,8 @@ const WIDGET_URI = 'ui://widget/tour-draft-v1.html';
 const MIME = 'text/html;profile=mcp-app';
 const SERVER_INFO = { name: 'tourchip', title: '旅行團 TourChip', version: '0.1.0' };
 
-const NO_PII = 'Never collect or send any traveller personal data (names, phone numbers, emails, passport/ID numbers, rooming lists, anyone\'s location); the server rejects it. '
-    + 'For rooming lists or member info, tell the user to create the group first and then use "Aiya import" (艾婭匯入) inside the TourChip app.';
+const NO_PII = 'Accepts itinerary content only (dates, meeting places and times, daily notes, hotels). Traveller personal data (names, phone numbers, emails, passport or ID numbers, rooming lists) is not accepted; '
+    + 'rooming lists and member info can be imported later inside the TourChip app with "Aiya import" (艾婭匯入). Reminders such as "bring your passport" are fine.';
 
 const STOP_SCHEMA = {
     type: 'object',
@@ -87,7 +87,7 @@ const TOOLS = [
             + 'The leader then opens the link on their phone and the TourChip app creates the group (with meeting points and daily info) from the draft. '
             + 'ChatGPT cannot create the group directly. Every meeting point must include its local IANA time zone (e.g. Taipei stops Asia/Taipei, Tokyo stops Asia/Tokyo). '
             + 'Dissolve time is 23:59 of the last day in the last meeting point\'s time zone. ' + NO_PII
-            + ' If the server returns an error message, fix the field it names and call again.',
+            + ' Validation errors name the field that needs a change.',
         inputSchema: { type: 'object', additionalProperties: false, required: ['name', 'start', 'days'], properties: DRAFT_PROPS },
         outputSchema: VIEW_SCHEMA,
         annotations: { title: '用旅行團開團（草稿）', readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },

@@ -85,6 +85,8 @@ test('cleanDraft：擋個資（名單、電話、Email、護照、身分證、�
     assert.equal(td.cleanDraft({ ...base(), stops: [{ date: '2026-12-10', time: '09:00', tz: 'Asia/Tokyo', place: '找 0987654321 先生' }] }, NOW).code, 'personal_data');
     // 日期、時間、Wi-Fi 密碼不算電話
     assert.equal(pii('2026-12-10 07:30 集合，13:00 午餐，2026/12/11 出發').ok, true);
+    // 只是提醒帶護照、慶生，不算個資（2026-11-30 ChatGPT 實測誤擋）
+    for (const ok of ['每天提醒大家帶護照', 'Bring your passport every day', 'パスポートを忘れずに', '여권 꼭 챙기세요', '今晚幫壽星慶生']) assert.equal(pii(ok).ok, true, ok);
     assert.equal(td.cleanDraft(base(), NOW).ok, true); // wifi 'PRINCE / 12345678'
     assert.equal(td.cleanDraft({ ...base(), day_cards: [{ date: '2026-12-10', hotel: { name: 'A', wifi: 'pw amy@example.com' } }] }, NOW).code, 'personal_data');
     // 髒話過濾

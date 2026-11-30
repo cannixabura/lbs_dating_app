@@ -41,7 +41,8 @@ function normLang(raw) {
 
 // ---------- 擋個資 ----------
 // ChatGPT 端不收、不存任何旅客個人資料：名單、電話、護照、身分證、Email、分房表。
-const PII_WORDS = /護照|身分證|身份證|分房|房號|房間分配|旅客名單|團員名單|旅客姓名|團員姓名|乘客名單|生日|出生日期|passport|rooming|room\s*list|room\s*assignment|guest\s*list|passenger\s*list|participant\s*list|name\s*list|date\s*of\s*birth|birthday|national\s*id|ID\s*number|パスポート|部屋割り|名簿|旅券|여권|명단|객실\s*배정|주민등록/i;
+// 只寫「帶護照」「慶生」是行程提醒，不算個資；要擋的是號碼、名單、分房（真的號碼另由 PASSPORT／TW_ID 抓）
+const PII_WORDS = /護照(號碼|號|影本|資料)|身分證|身份證|分房|房號|房間分配|旅客名單|團員名單|旅客姓名|團員姓名|乘客名單|出生日期|passport\s*(no\b|number|#|copy|details)|rooming|room\s*list|room\s*assignment|guest\s*list|passenger\s*list|participant\s*list|name\s*list|date\s*of\s*birth|national\s*id|ID\s*number|パスポート(番号|のコピー)|部屋割り|名簿|旅券番号|여권\s*번호|명단|객실\s*배정|주민등록/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const TW_ID = /(^|[^A-Za-z0-9])[A-Z][12]\d{8}($|[^0-9])/;
 const PASSPORT = /(^|[^A-Za-z0-9])[A-Z]{1,2}\d{7,8}($|[^0-9])/;

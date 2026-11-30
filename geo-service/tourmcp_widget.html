@@ -100,8 +100,15 @@
     try {
       var p = ymd ? ymd.split('-').map(Number) : null;
       var when = p ? new Date(Date.UTC(p[0], p[1] - 1, p[2], 4)) : new Date();
-      var parts = new Intl.DateTimeFormat(intlLang(), { timeZone: tz, timeZoneName: 'shortGeneric' }).formatToParts(when);
-      for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value;
+      var name = function (style) {
+        var parts = new Intl.DateTimeFormat(intlLang(), { timeZone: tz, timeZoneName: style }).formatToParts(when);
+        for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value;
+        return '';
+      };
+      // 「日本時間」「Japan Time」；有些語言會給縮寫（日文 JST、德文 MEZ、紐約 ET），縮寫就改用完整名稱
+      var short = name('shortGeneric');
+      if (short && !/^[A-Z]{2,5}$|^GMT|^UTC/.test(short)) return short;
+      return name('longGeneric') || short;
     } catch (e) { /* 舊瀏覽器 */ }
     return tz.split('/').pop().replace(/_/g, ' ');
   }

@@ -21,6 +21,7 @@
 
 const crypto = require('crypto');
 const tg = require('./tourgroup');
+const td = require('./tourdraft');
 
 const COLOR_DOT = { violet: '🟣', pink: '🩷', blue: '🔵', teal: '🩵', green: '🟢', gold: '🟡', orange: '🟠', red: '🔴' };
 const HOST_ONLY = ['cohost_add', 'cohost_remove', 'handoff', 'dissolve', 'verify', 'redeem', 'trip'];
@@ -425,6 +426,58 @@ function create(d) {
         }
     }
 
+    // ---------- ChatGPT 草稿（tdraft:*，ChatGPT 端的 tourMcp 建立；這裡只讀與認領） ----------
+    async function loadDraft(dcode) {
+        if (!td.isDraftCode(dcode)) return null;
+        return json(td.KEY.draft(dcode));
+    }
+
+    /**
+     * 開團後在伺服器端一次套用草稿的集合點與每日資訊（同 stop_add、day_set 的規則與髒話過濾），
+     * 標記已認領。集合點用「想要的天數」為範圍：超過免費天數的部分買了天數券就會生效。
+     * @returns {{stops: number, days: number, skipped: number}}
+     */
+    async function applyDraft(code, dcode, draft, uid, now) {
+        let g = await load(code);
+        const wide = { ...g, endDate: tg.addDays(g.startDate, tg.tripDays(g) - 1) };
+        const shifted = td.shiftDraft(draft, g);
+        let stops = [], skipped = 0;
+        for (const s of shifted.stops) {
+            const made = tg.makeStop(s, wide, now);
+            if (!made.ok || d.isDisallowed(made.stop.place)) { skipped++; continue; }
+            const up = tg.upsertStop(stops, made.stop);
+            if (!up.ok) { skipped++; continue; }
+            stops = up.stops;
+        }
+        const cards = [];
+        for (const c of shifted.days) {
+            const made = tg.makeDay(c, g);
+            if (!made.ok || !made.card || tg.dayTexts(made.card).some((x) => d.isDisallowed(x))) { if (!made.ok || made.card) skipped++; continue; }
+            cards.push(made.card);
+        }
+        if (stops.length) g = await resetEnds(code, g, stops, await members(code), now);
+        const ttl = ttlFor(g, now);
+        const cmds = [];
+        if (stops.length) {
+            cmds.push(['SET', tg.KEY.stops(code), JSON.stringify(stops), 'EX', ttl]);
+            for (const s of stops) {
+                const at = tg.stopRemindAt(s, now);
+                if (at) cmds.push(['ZADD', tg.KEY.stopDue, String(at), `${code}|${s.id}`]);
+            }
+        }
+        if (cards.length) {
+            cmds.push(['HSET', tg.KEY.days(code), ...cards.flatMap((c) => [c.date, JSON.stringify(c)])], ['EXPIRE', tg.KEY.days(code), ttl]);
+        }
+        cmds.push(
+            ['SET', td.KEY.draft(dcode), JSON.stringify({ ...draft, status: 'claimed', group: code, claimedAt: now }), 'EX', String(td.DRAFT_TTL_S)],
+            ['SET', td.KEY.claimed(dcode), code, 'EX', String(td.DRAFT_TTL_S)],
+            ['SET', td.KEY.group(code), dcode, 'EX', String(td.DRAFT_GROUP_TTL_S)],
+            ['HINCRBY', td.KEY.stats, 'claimed', '1'],
+        );
+        await d.pipe(cmds);
+        return { stops: stops.length, days: cards.length, skipped };
+    }
+
     async function handle(req, res) {
         if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
         if ((req.body || {}).action === 'card') {
@@ -512,6 +565,16 @@ function create(d) {
                 return res.status(200).json({ success: true, result: 'granted', voucher: v, vouchers: await vouchersOf(uid) });
             }
 
+            // ChatGPT 草稿：App 打開 /d/<代碼> 先預覽（不需要在團裡；在團裡也能看，開團時才擋）
+            if (action === 'draft_get') {
+                const dcode = String(body.code || '').trim().toUpperCase();
+                const draft = await loadDraft(dcode);
+                if (!draft) return fail('draft_expired');
+                if (draft.status === 'claimed') return fail('draft_claimed');
+                await d.cmd(['HINCRBY', td.KEY.stats, 'opened', '1']).catch(() => 0);
+                return res.status(200).json({ success: true, draft: td.draftView(dcode, draft) });
+            }
+
             if (action === 'create') {
                 if (await d.cmd(['GET', tg.KEY.of(uid)])) return fail('in_group');
                 const made = tg.makeGroup({ host: uid, name: body.name, color: body.color, days: body.days, tz: body.tz, start: body.start }, now);
@@ -521,6 +584,15 @@ function create(d) {
                 if (!subs.ok) return fail(subs.code);
                 if (subs.subs.some((s) => d.isDisallowed(s))) return fail('filtered');
                 made.group.subs = subs.subs;
+                // 從 ChatGPT 草稿開團：先上認領鎖（同一份草稿只能開一次團）
+                let draft = null, dcode = null;
+                if (body.draft !== undefined && body.draft !== null && body.draft !== '') {
+                    dcode = String(body.draft).trim().toUpperCase();
+                    draft = await loadDraft(dcode);
+                    if (!draft) return fail('draft_expired');
+                    if (draft.status === 'claimed') return fail('draft_claimed');
+                    if ((await d.cmd(['SET', td.KEY.claimed(dcode), uid, 'NX', 'EX', String(td.DRAFT_TTL_S)])) !== 'OK') return fail('draft_claimed');
+                }
                 let code = tg.newCode();
                 for (let i = 0; i < 3 && (await d.cmd(['EXISTS', tg.KEY.group(code)])) === 1; i++) code = tg.newCode();
                 await save(code, made.group, now);
@@ -532,6 +604,7 @@ function create(d) {
                 ]);
                 await ensureInvite(code, made.group, now);
                 await d.cmd(['ZADD', tg.KEY.thanksDue, String(tg.thanksRemindAt(made.group)), code]);
+                if (draft) return ok({ draft: await applyDraft(code, dcode, draft, uid, now) });
                 return ok();
             }
 

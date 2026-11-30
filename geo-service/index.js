@@ -3019,6 +3019,14 @@ exports.tourGroup = onRequest({ region: "asia-southeast1", secrets: [...UPSTASH_
 
 exports.remindTourGroups = onSchedule({ schedule: "every 1 minutes", region: "asia-southeast1", secrets: [...UPSTASH_SECRETS, ...LIVEKIT_SECRETS] }, () => tourApi.remind());
 
+// 旅行團 ChatGPT App（試作）：MCP server（Streamable HTTP、無狀態、匿名），ChatGPT 只能建立開團草稿 tdraft:*（7 天），
+// 領隊在手機 App 認領才開團。只碰 tdraft 開頭的 key；MCP SDK 在第一次收到請求時才載入，其他 function 冷啟動不受影響。
+let tourMcpApi = null;
+exports.tourMcp = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SECRETS, timeoutSeconds: 30 }, (req, res) => {
+  tourMcpApi ??= require("./tourmcp").create({ cmd: sendUpstashCommand, pipe: sendUpstashPipeline, isDisallowed });
+  return tourMcpApi.handle(req, res);
+});
+
 exports.deleteAccount = onRequest({ region: "asia-southeast1", secrets: UPSTASH_SECRETS }, (req, res) => {
   cors(req, res, async () => {
     if (req.method !== "POST") return res.status(405).send("Method Not Allowed");

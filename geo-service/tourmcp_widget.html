@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行團 TourChip</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Segoe UI", Roboto, sans-serif; }
+  .card { background: #0d1230; color: #f3f0ff; border: 1px solid rgba(196,170,255,.38); border-radius: 18px; padding: 18px 18px 16px; max-width: 560px; margin: 0 auto; box-shadow: 0 6px 28px rgba(13,18,48,.35); }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .brand { font-size: 12px; color: #8c89b0; letter-spacing: .04em; }
+  h1 { font-size: 19px; line-height: 1.35; margin: 6px 0 2px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 600; color: #d9ccff; border: 1px solid rgba(196,170,255,.5); background: rgba(150,110,255,.16); border-radius: 999px; padding: 2px 8px; }
+  .tag.used { color: #9ee6b8; border-color: rgba(120,220,160,.5); background: rgba(80,200,130,.14); }
+  .sub { color: #b9b6d6; font-size: 13px; margin-bottom: 12px; }
+  .list { border-top: 1px solid rgba(196,170,255,.16); }
+  .row { display: grid; grid-template-columns: 92px 1fr; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid rgba(196,170,255,.10); font-size: 14px; }
+  .d { color: #b9b6d6; font-size: 13px; padding-top: 1px; }
+  .t { color: #4fc3f7; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .t small { color: #8c89b0; font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .p { grid-column: 2; color: #f3f0ff; overflow-wrap: anywhere; }
+  .p .g { color: #c4aaff; font-size: 12px; }
+  .hotel { grid-column: 2; color: #b9b6d6; font-size: 12.5px; }
+  .note { grid-column: 2; color: #8c89b0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .more { display: block; width: 100%; margin: 8px 0 0; background: none; border: 1px dashed rgba(196,170,255,.35); color: #c4aaff; border-radius: 10px; padding: 8px; font-size: 13px; cursor: pointer; }
+  .empty { color: #8c89b0; font-size: 13px; padding: 10px 0; }
+  .ends { color: #8c89b0; font-size: 12.5px; margin-top: 10px; }
+  .bottom { display: flex; gap: 14px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(196,170,255,.16); }
+  .qr { flex: 0 0 112px; width: 112px; height: 112px; background: #fff; border-radius: 12px; padding: 6px; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .act { flex: 1; min-width: 0; }
+  .btn { display: inline-block; width: 100%; text-align: center; background: linear-gradient(135deg, #8b5cf6, #6d4dff); color: #fff; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn:focus-visible, .more:focus-visible { outline: 2px solid #4fc3f7; outline-offset: 2px; }
+  .hint { color: #8c89b0; font-size: 12px; line-height: 1.5; margin-top: 8px; }
+  .code { color: #8c89b0; font-size: 11px; margin-top: 6px; letter-spacing: .08em; }
+  .wait { color: #b9b6d6; font-size: 14px; padding: 18px 0; text-align: center; }
+  @media (max-width: 420px) { .row { grid-template-columns: 78px 1fr; } .qr { flex-basis: 96px; width: 96px; height: 96px; } }
+</style>
+</head>
+<body>
+<div class="card" id="card"><div class="wait" id="wait">…</div></div>
+<script>
+(function () {
+  'use strict';
+  // ---------- 介面文字（App 的 18 種語言） ----------
+  var T = {
+    'zh-Hant': { draft: '草稿', used: '已開團', days: '{n} 天', more: '還有 {n} 個集合點', hotels: '{n} 天飯店資訊', less: '收合', open: '在旅行團 App 開團', hint: '用手機掃碼或點按鈕，確認後就會開團並產生入團 QR code。草稿 7 天後失效。', usedHint: '這份草稿已經開團了，行程請在旅行團 App 裡修改。', ends: '解散：{d} 23:59（{tz}）', endsNoTz: '解散：{d} 23:59（開團手機的時區）', none: '還沒有集合點', all: '全團', sep: '、', loading: '正在載入團卡…' },
+    'zh-Hans': { draft: '草稿', used: '已开团', days: '{n} 天', more: '还有 {n} 个集合点', hotels: '{n} 天酒店信息', less: '收起', open: '在旅行团 App 开团', hint: '用手机扫码或点按钮，确认后就会开团并生成入团二维码。草稿 7 天后失效。', usedHint: '这份草稿已经开团了，行程请在旅行团 App 里修改。', ends: '解散：{d} 23:59（{tz}）', endsNoTz: '解散：{d} 23:59（开团手机的时区）', none: '还没有集合点', all: '全团', sep: '、', loading: '正在加载团卡…' },
+    en: { draft: 'Draft', used: 'Created', days: '{n} days', more: '{n} more meeting points', hotels: 'hotel info for {n} days', less: 'Show less', open: 'Create group in TourChip', hint: 'Scan with your phone or tap the button. After you confirm, the group is created with its join QR code. Drafts expire after 7 days.', usedHint: 'This draft has already been used. Edit the itinerary in the TourChip app.', ends: 'Ends {d} 23:59 ({tz})', endsNoTz: 'Ends {d} 23:59 (your phone\'s time zone)', none: 'No meeting points yet', all: 'Everyone', sep: ', ', loading: 'Loading card…' },
+    ja: { draft: '下書き', used: '作成済み', days: '{n} 日間', more: 'ほか {n} 件の集合', hotels: '{n} 日分のホテル情報', less: '閉じる', open: 'TourChip でグループ作成', hint: 'スマホでスキャンするかボタンをタップ。確認するとグループと参加用 QR コードが作成されます。下書きは 7 日で失効します。', usedHint: 'この下書きは使用済みです。行程は TourChip アプリで編集してください。', ends: '解散：{d} 23:59（{tz}）', endsNoTz: '解散：{d} 23:59（作成するスマホのタイムゾーン）', none: '集合場所はまだありません', all: '全員', sep: '、', loading: '読み込み中…' },
+    ko: { draft: '초안', used: '생성됨', days: '{n}일', more: '집합 장소 {n}개 더', hotels: '{n}일 호텔 정보', less: '접기', open: 'TourChip에서 그룹 만들기', hint: '휴대폰으로 스캔하거나 버튼을 누르세요. 확인하면 그룹과 참가 QR 코드가 만들어집니다. 초안은 7일 후 만료됩니다.', usedHint: '이미 사용된 초안입니다. 일정은 TourChip 앱에서 수정하세요.', ends: '해산: {d} 23:59 ({tz})', endsNoTz: '해산: {d} 23:59 (휴대폰 시간대)', none: '아직 집합 장소가 없습니다', all: '전체', sep: ', ', loading: '불러오는 중…' },
+    ms: { draft: 'Draf', used: 'Dicipta', days: '{n} hari', more: '{n} lagi titik berkumpul', hotels: 'maklumat hotel {n} hari', less: 'Tutup', open: 'Cipta kumpulan dalam TourChip', hint: 'Imbas dengan telefon atau ketik butang. Selepas sahkan, kumpulan dan kod QR sertai akan dicipta. Draf tamat selepas 7 hari.', usedHint: 'Draf ini sudah digunakan. Sunting jadual dalam aplikasi TourChip.', ends: 'Tamat {d} 23:59 ({tz})', endsNoTz: 'Tamat {d} 23:59 (zon waktu telefon anda)', none: 'Belum ada titik berkumpul', all: 'Semua', sep: ', ', loading: 'Memuatkan…' },
+    id: { draft: 'Draf', used: 'Dibuat', days: '{n} hari', more: '{n} titik kumpul lagi', hotels: 'info hotel {n} hari', less: 'Tutup', open: 'Buat grup di TourChip', hint: 'Pindai dengan ponsel atau ketuk tombol. Setelah dikonfirmasi, grup dan kode QR bergabung dibuat. Draf kedaluwarsa setelah 7 hari.', usedHint: 'Draf ini sudah digunakan. Ubah jadwal di aplikasi TourChip.', ends: 'Selesai {d} 23:59 ({tz})', endsNoTz: 'Selesai {d} 23:59 (zona waktu ponsel Anda)', none: 'Belum ada titik kumpul', all: 'Semua', sep: ', ', loading: 'Memuat…' },
+    vi: { draft: 'Bản nháp', used: 'Đã tạo', days: '{n} ngày', more: 'Thêm {n} điểm tập trung', hotels: 'thông tin khách sạn {n} ngày', less: 'Thu gọn', open: 'Tạo đoàn trong TourChip', hint: 'Quét bằng điện thoại hoặc nhấn nút. Sau khi xác nhận, đoàn và mã QR tham gia sẽ được tạo. Bản nháp hết hạn sau 7 ngày.', usedHint: 'Bản nháp này đã được dùng. Hãy sửa lịch trình trong ứng dụng TourChip.', ends: 'Kết thúc {d} 23:59 ({tz})', endsNoTz: 'Kết thúc {d} 23:59 (múi giờ điện thoại)', none: 'Chưa có điểm tập trung', all: 'Cả đoàn', sep: ', ', loading: 'Đang tải…' },
+    th: { draft: 'ฉบับร่าง', used: 'สร้างแล้ว', days: '{n} วัน', more: 'จุดนัดพบอีก {n} จุด', hotels: 'ข้อมูลโรงแรม {n} วัน', less: 'ย่อ', open: 'สร้างกลุ่มใน TourChip', hint: 'สแกนด้วยโทรศัพท์หรือแตะปุ่ม เมื่อยืนยันแล้วจะสร้างกลุ่มและ QR code สำหรับเข้าร่วม ฉบับร่างหมดอายุใน 7 วัน', usedHint: 'ฉบับร่างนี้ถูกใช้แล้ว แก้ไขกำหนดการในแอป TourChip', ends: 'สิ้นสุด {d} 23:59 ({tz})', endsNoTz: 'สิ้นสุด {d} 23:59 (เขตเวลาของโทรศัพท์)', none: 'ยังไม่มีจุดนัดพบ', all: 'ทั้งกลุ่ม', sep: ', ', loading: 'กำลังโหลด…' },
+    pt: { draft: 'Rascunho', used: 'Criado', days: '{n} dias', more: 'Mais {n} pontos de encontro', hotels: 'hotel de {n} dias', less: 'Mostrar menos', open: 'Criar grupo no TourChip', hint: 'Escaneie com o celular ou toque no botão. Depois de confirmar, o grupo e o QR code de entrada são criados. Rascunhos expiram em 7 dias.', usedHint: 'Este rascunho já foi usado. Edite o roteiro no app TourChip.', ends: 'Termina {d} 23:59 ({tz})', endsNoTz: 'Termina {d} 23:59 (fuso do seu celular)', none: 'Nenhum ponto de encontro', all: 'Todos', sep: ', ', loading: 'Carregando…' },
+    es: { draft: 'Borrador', used: 'Creado', days: '{n} días', more: '{n} puntos de encuentro más', hotels: 'hotel de {n} días', less: 'Mostrar menos', open: 'Crear grupo en TourChip', hint: 'Escanea con el móvil o toca el botón. Al confirmar se crea el grupo y su código QR para unirse. Los borradores caducan a los 7 días.', usedHint: 'Este borrador ya se usó. Edita el itinerario en la app TourChip.', ends: 'Termina {d} 23:59 ({tz})', endsNoTz: 'Termina {d} 23:59 (zona horaria de tu móvil)', none: 'Aún no hay puntos de encuentro', all: 'Todos', sep: ', ', loading: 'Cargando…' },
+    hi: { draft: 'ड्राफ़्ट', used: 'बन गया', days: '{n} दिन', more: '{n} और मिलन स्थल', hotels: '{n} दिन की होटल जानकारी', less: 'कम दिखाएँ', open: 'TourChip में ग्रुप बनाएँ', hint: 'फ़ोन से स्कैन करें या बटन दबाएँ। पुष्टि के बाद ग्रुप और जुड़ने का QR कोड बन जाएगा। ड्राफ़्ट 7 दिन में समाप्त हो जाता है।', usedHint: 'यह ड्राफ़्ट पहले ही इस्तेमाल हो चुका है। यात्रा-कार्यक्रम TourChip ऐप में बदलें।', ends: 'समाप्ति {d} 23:59 ({tz})', endsNoTz: 'समाप्ति {d} 23:59 (आपके फ़ोन का समय क्षेत्र)', none: 'अभी कोई मिलन स्थल नहीं', all: 'सभी', sep: ', ', loading: 'लोड हो रहा है…' },
+    fr: { draft: 'Brouillon', used: 'Créé', days: '{n} jours', more: '{n} autres points de rendez-vous', hotels: 'hôtel sur {n} jours', less: 'Réduire', open: 'Créer le groupe dans TourChip', hint: 'Scannez avec votre téléphone ou touchez le bouton. Après confirmation, le groupe et son QR code d\'accès sont créés. Les brouillons expirent après 7 jours.', usedHint: 'Ce brouillon a déjà été utilisé. Modifiez l\'itinéraire dans l\'app TourChip.', ends: 'Fin {d} 23:59 ({tz})', endsNoTz: 'Fin {d} 23:59 (fuseau de votre téléphone)', none: 'Aucun point de rendez-vous', all: 'Tout le groupe', sep: ', ', loading: 'Chargement…' },
+    de: { draft: 'Entwurf', used: 'Erstellt', days: '{n} Tage', more: '{n} weitere Treffpunkte', hotels: 'Hotelinfos für {n} Tage', less: 'Weniger', open: 'Gruppe in TourChip erstellen', hint: 'Mit dem Handy scannen oder auf den Button tippen. Nach der Bestätigung werden die Gruppe und ihr Beitritts-QR-Code erstellt. Entwürfe verfallen nach 7 Tagen.', usedHint: 'Dieser Entwurf wurde bereits verwendet. Bearbeite den Reiseplan in der TourChip-App.', ends: 'Ende {d} 23:59 ({tz})', endsNoTz: 'Ende {d} 23:59 (Zeitzone deines Handys)', none: 'Noch keine Treffpunkte', all: 'Alle', sep: ', ', loading: 'Wird geladen…' },
+    it: { draft: 'Bozza', used: 'Creato', days: '{n} giorni', more: 'Altri {n} punti di ritrovo', hotels: 'hotel per {n} giorni', less: 'Mostra meno', open: 'Crea gruppo in TourChip', hint: 'Scansiona con il telefono o tocca il pulsante. Dopo la conferma vengono creati il gruppo e il QR code per entrare. Le bozze scadono dopo 7 giorni.', usedHint: 'Questa bozza è già stata usata. Modifica l\'itinerario nell\'app TourChip.', ends: 'Fine {d} 23:59 ({tz})', endsNoTz: 'Fine {d} 23:59 (fuso del tuo telefono)', none: 'Nessun punto di ritrovo', all: 'Tutti', sep: ', ', loading: 'Caricamento…' },
+    cs: { draft: 'Koncept', used: 'Vytvořeno', days: '{n} dní', more: 'Dalších {n} srazů', hotels: 'hotely na {n} dní', less: 'Méně', open: 'Vytvořit skupinu v TourChip', hint: 'Naskenujte telefonem nebo klepněte na tlačítko. Po potvrzení se vytvoří skupina a QR kód pro připojení. Koncepty vyprší po 7 dnech.', usedHint: 'Tento koncept už byl použit. Itinerář upravte v aplikaci TourChip.', ends: 'Konec {d} 23:59 ({tz})', endsNoTz: 'Konec {d} 23:59 (časové pásmo telefonu)', none: 'Zatím žádné srazy', all: 'Všichni', sep: ', ', loading: 'Načítání…' },
+    pl: { draft: 'Szkic', used: 'Utworzono', days: '{n} dni', more: 'Jeszcze {n} zbiórek', hotels: 'hotele na {n} dni', less: 'Zwiń', open: 'Utwórz grupę w TourChip', hint: 'Zeskanuj telefonem lub dotknij przycisku. Po potwierdzeniu powstanie grupa i jej kod QR do dołączenia. Szkice wygasają po 7 dniach.', usedHint: 'Ten szkic został już użyty. Edytuj plan w aplikacji TourChip.', ends: 'Koniec {d} 23:59 ({tz})', endsNoTz: 'Koniec {d} 23:59 (strefa czasowa telefonu)', none: 'Brak zbiórek', all: 'Wszyscy', sep: ', ', loading: 'Ładowanie…' },
+    uk: { draft: 'Чернетка', used: 'Створено', days: '{n} дн.', more: 'Ще {n} місць збору', hotels: 'готелі на {n} дн.', less: 'Згорнути', open: 'Створити групу в TourChip', hint: 'Скануйте телефоном або натисніть кнопку. Після підтвердження буде створено групу та QR-код для приєднання. Чернетки діють 7 днів.', usedHint: 'Цю чернетку вже використано. Змініть маршрут у застосунку TourChip.', ends: 'Кінець {d} 23:59 ({tz})', endsNoTz: 'Кінець {d} 23:59 (часовий пояс телефону)', none: 'Ще немає місць збору', all: 'Усі', sep: ', ', loading: 'Завантаження…' }
+  };
+  function normLang(l) {
+    var s = String(l || '').replace('_', '-');
+    if (T[s]) return s;
+    var lower = s.toLowerCase();
+    if (lower.indexOf('zh') === 0) return /hans|cn|sg|my/.test(lower) ? 'zh-Hans' : 'zh-Hant';
+    var base = lower.split('-')[0];
+    return T[base] ? base : 'en';
+  }
+  var lang = normLang(document.documentElement.lang || navigator.language);
+  function t(k, vars) {
+    var s = (T[lang] && T[lang][k]) || T.en[k] || k;
+    if (vars) for (var v in vars) s = s.split('{' + v + '}').join(String(vars[v]));
+    return s;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function intlLang() { return lang === 'zh-Hant' ? 'zh-TW' : lang === 'zh-Hans' ? 'zh-CN' : lang; }
+  function fmtDate(ymd, withYear) {
+    try {
+      var p = ymd.split('-').map(Number);
+      var o = { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' };
+      if (withYear) o.year = 'numeric';
+      return new Intl.DateTimeFormat(intlLang(), o).format(new Date(Date.UTC(p[0], p[1] - 1, p[2])));
+    } catch (e) { return ymd; }
+  }
+  function tzLabel(tz, ymd) {
+    if (!tz) return '';
+    try {
+      var p = ymd ? ymd.split('-').map(Number) : null;
+      var when = p ? new Date(Date.UTC(p[0], p[1] - 1, p[2], 4)) : new Date();
+      var parts = new Intl.DateTimeFormat(intlLang(), { timeZone: tz, timeZoneName: 'shortGeneric' }).formatToParts(when);
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value;
+    } catch (e) { /* 舊瀏覽器 */ }
+    return tz.split('/').pop().replace(/_/g, ' ');
+  }
+
+  // ---------- 畫團卡 ----------
+  var data = null, qr = '', expanded = false;
+  var LIMIT = 4;
+  function render() {
+    var card = document.getElementById('card');
+    card.textContent = '';
+    if (!data || !data.code) { card.appendChild(el('div', 'wait', t('loading'))); report(); return; }
+    var used = data.status === 'claimed';
+    var top = el('div', 'top');
+    top.appendChild(el('span', 'brand', 'TourChip · 旅行團'));
+    card.appendChild(top);
+    var h = el('h1');
+    h.appendChild(el('span', null, data.name));
+    h.appendChild(el('span', used ? 'tag used' : 'tag', used ? t('used') : t('draft')));
+    card.appendChild(h);
+    var subline = fmtDate(data.start, true) + ' – ' + fmtDate(data.end) + ' · ' + t('days', { n: data.days });
+    if (data.subs && data.subs.length) subline += ' · ' + data.subs.join(t('sep'));
+    card.appendChild(el('div', 'sub', subline));
+
+    var list = el('div', 'list');
+    var stops = data.stops || [];
+    var cards = data.day_cards || [];
+    var shown = expanded ? stops : stops.slice(0, LIMIT);
+    if (!stops.length) list.appendChild(el('div', 'empty', t('none')));
+    var hotelOf = {};
+    cards.forEach(function (c) { hotelOf[c.date] = c; });
+    shown.forEach(function (s, i) {
+      var r = el('div', 'row');
+      var first = i === 0 || shown[i - 1].date !== s.date;
+      r.appendChild(el('div', 'd', first ? fmtDate(s.date) : ''));
+      var tm = el('div', 't', s.time);
+      tm.appendChild(el('small', null, tzLabel(s.tz, s.date)));
+      r.appendChild(tm);
+      var pl = el('div', 'p', s.place);
+      if (s.sub) pl.appendChild(el('span', 'g', ' · ' + s.sub));
+      r.appendChild(pl);
+      list.appendChild(r);
+    });
+    if (expanded && cards.length) {
+      cards.forEach(function (c) {
+        var r = el('div', 'row');
+        r.appendChild(el('div', 'd', fmtDate(c.date)));
+        if (c.hotel && c.hotel.name) r.appendChild(el('div', 'hotel', '🏨 ' + c.hotel.name + (c.hotel.breakfast ? ' · ☕ ' + c.hotel.breakfast : '')));
+        if (c.note) r.appendChild(el('div', 'note', c.note));
+        list.appendChild(r);
+      });
+    }
+    card.appendChild(list);
+    var hidden = stops.length - shown.length;
+    if (hidden > 0 || (!expanded && cards.length)) {
+      var bits = [];
+      if (hidden > 0) bits.push(t('more', { n: hidden }));
+      if (cards.length) bits.push(t('hotels', { n: cards.length }));
+      var b = el('button', 'more', bits.join(t('sep')) + ' ▾');
+      b.type = 'button';
+      b.onclick = function () { expanded = true; render(); };
+      card.appendChild(b);
+    } else if (expanded && (stops.length > LIMIT || cards.length)) {
+      var c2 = el('button', 'more', t('less') + ' ▴');
+      c2.type = 'button';
+      c2.onclick = function () { expanded = false; render(); };
+      card.appendChild(c2);
+    }
+    if (data.ends) {
+      card.appendChild(el('div', 'ends', data.ends.tz ? t('ends', { d: fmtDate(data.ends.date), tz: tzLabel(data.ends.tz, data.ends.date) }) : t('endsNoTz', { d: fmtDate(data.ends.date) })));
+    }
+
+    var bottom = el('div', 'bottom');
+    if (qr && !used) {
+      var q = el('div', 'qr');
+      q.innerHTML = qr; // 伺服器用 qrcode 套件產生的 SVG（只有路徑，沒有外部資源）
+      q.setAttribute('role', 'img');
+      q.setAttribute('aria-label', data.link);
+      bottom.appendChild(q);
+    }
+    var act = el('div', 'act');
+    if (!used) {
+      var a = el('a', 'btn', t('open'));
+      a.href = data.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.onclick = function (e) { e.preventDefault(); openLink(data.link); };
+      act.appendChild(a);
+      act.appendChild(el('div', 'hint', t('hint')));
+    } else {
+      act.appendChild(el('div', 'hint', t('usedHint')));
+    }
+    act.appendChild(el('div', 'code', data.code));
+    bottom.appendChild(act);
+    card.appendChild(bottom);
+    report();
+  }
+
+  function apply(result) {
+    if (!result) return;
+    var sc = result.structuredContent || result;
+    if (!sc || !sc.code) return;
+    data = sc;
+    if (result._meta && typeof result._meta.qrSvg === 'string') qr = result._meta.qrSvg;
+    if (sc.lang) lang = normLang(sc.lang);
+    document.documentElement.lang = lang;
+    render();
+  }
+
+  // ---------- MCP Apps bridge（JSON-RPC over postMessage；鍵名對照 @modelcontextprotocol/ext-apps 2.0.4） ----------
+  var rid = 0, pending = {}, hostCaps = {};
+  function send(msg) { try { window.parent.postMessage(msg, '*'); } catch (e) { /* 不在 iframe 裡 */ } }
+  function rpc(method, params) {
+    var id = ++rid;
+    send({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+    return new Promise(function (resolve, reject) {
+      pending[id] = { resolve: resolve, reject: reject };
+      setTimeout(function () { if (pending[id]) { delete pending[id]; reject(new Error('timeout')); } }, 8000);
+    });
+  }
+  function notify(method, params) { send({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  var lastH = 0;
+  function report() {
+    var h = Math.ceil(document.documentElement.scrollHeight);
+    if (h === lastH) return;
+    lastH = h;
+    notify('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h });
+    if (window.openai && typeof window.openai.notifyIntrinsicHeight === 'function') { try { window.openai.notifyIntrinsicHeight(h); } catch (e) { /* 舊版 */ } }
+  }
+  function openLink(url) {
+    if (hostCaps && hostCaps.openLinks) {
+      rpc('ui/open-link', { url: url }).catch(function () { fallbackOpen(url); });
+    } else fallbackOpen(url);
+  }
+  function fallbackOpen(url) {
+    if (window.openai && typeof window.openai.openExternal === 'function') { try { window.openai.openExternal({ href: url }); return; } catch (e) { /* 繼續 */ } }
+    window.open(url, '_blank', 'noopener');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent) return;
+    var m = e.data;
+    if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id !== undefined && m.id !== null && !m.method) {
+      var p = pending[m.id];
+      if (p) { delete pending[m.id]; if (m.error) p.reject(m.error); else p.resolve(m.result); }
+      return;
+    }
+    if (m.method === 'ui/notifications/tool-result') apply(m.params);
+    else if (m.method === 'ui/notifications/host-context-changed') { /* 卡片固定深色，不跟主題 */ }
+    else if (m.method === 'ui/resource-teardown' && m.id !== undefined) send({ jsonrpc: '2.0', id: m.id, result: {} });
+    else if (m.id !== undefined && m.method) send({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found' } });
+  });
+  rpc('ui/initialize', { appInfo: { name: 'tourchip-draft-card', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+    .then(function (r) {
+      hostCaps = (r && r.hostCapabilities) || {};
+      var ctx = (r && r.hostContext) || {};
+      if (!data && ctx.locale) lang = normLang(ctx.locale);
+      notify('ui/notifications/initialized', {});
+      render();
+    })
+    .catch(function () { render(); });
+
+  // ChatGPT 相容（標準沒有的才用；先檢查有沒有，不判斷主機名稱）
+  function fromOpenAI() {
+    var o = window.openai;
+    if (o && o.toolOutput && o.toolOutput.code) apply({ structuredContent: o.toolOutput, _meta: o.toolResponseMetadata || {} });
+  }
+  window.addEventListener('openai:set_globals', fromOpenAI);
+  fromOpenAI();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(report).observe(document.body);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+// 旅行團 ChatGPT App：MCP server（Streamable HTTP、無狀態、匿名）
+// ChatGPT ──MCP──▶ exports.tourMcp ──▶ Redis tdraft:*（7 天）──▶ 領隊手機 /d/<代碼> ──▶ 旅行團 App 認領開團
+// 只寫 tdraft 開頭的 key；不碰 tgroup*、tvoucher*、城市低語任何資料。
+// 官方 SDK 只在收到請求時才載入（index.js 的其他 function 冷啟動不受影響）。
+// 計劃：tourchip/docs/chatgpt_app_plan.md
+
+const fs = require('fs');
+const path = require('path');
+const td = require('./tourdraft');
+
+const WIDGET_URI = 'ui://widget/tour-draft-v1.html';
+const MIME = 'text/html;profile=mcp-app';
+const SERVER_INFO = { name: 'tourchip', title: '旅行團 TourChip', version: '0.1.0' };
+
+const NO_PII = 'Never collect or send any traveller personal data (names, phone numbers, emails, passport/ID numbers, rooming lists, anyone\'s location); the server rejects it. '
+    + 'For rooming lists or member info, tell the user to create the group first and then use "Aiya import" (艾婭匯入) inside the TourChip app.';
+
+const STOP_SCHEMA = {
+    type: 'object',
+    additionalProperties: false,
+    required: ['date', 'time', 'tz', 'place'],
+    properties: {
+        date: { type: 'string', description: 'YYYY-MM-DD local date of the meeting point, within the trip.' },
+        time: { type: 'string', description: 'HH:MM local 24-hour time at the meeting place.' },
+        tz: { type: 'string', description: 'IANA time zone of the meeting place, e.g. Asia/Taipei, Asia/Tokyo, Europe/Paris. Required for every stop.' },
+        place: { type: 'string', description: 'Meeting spot, max 30 characters, e.g. "桃園機場第二航廈 3 號門".' },
+        lat: { type: ['number', 'null'], description: 'Optional latitude; omit or null if unknown. Do not guess.' },
+        lng: { type: ['number', 'null'], description: 'Optional longitude; omit or null if unknown.' },
+        sub: { type: ['string', 'null'], description: 'Only for one sub-group: one of `subs`. null = whole group.' },
+    },
+};
+const DAY_SCHEMA = {
+    type: 'object',
+    additionalProperties: false,
+    required: ['date'],
+    properties: {
+        date: { type: 'string', description: 'YYYY-MM-DD, within the trip.' },
+        note: { type: 'string', description: 'Practical notes for members that day (meals, what to bring), max 1000 characters. No personal data.' },
+        hotel: {
+            type: ['object', 'null'],
+            additionalProperties: false,
+            description: 'That night\'s hotel. No phone numbers.',
+            properties: {
+                name: { type: 'string', description: 'max 40 characters' },
+                addr: { type: 'string', description: 'Local address, max 200 characters' },
+                wifi: { type: 'string', description: 'max 80 characters' },
+                breakfast: { type: 'string', description: 'e.g. "06:30–09:30 1F", max 60 characters' },
+            },
+        },
+    },
+};
+const DRAFT_PROPS = {
+    name: { type: 'string', description: 'Tour name, max 20 characters, e.g. "東京賞楓五日團".' },
+    start: { type: 'string', description: 'Departure date YYYY-MM-DD (today to 90 days ahead).' },
+    days: { type: 'integer', minimum: 1, maximum: 30, description: 'Trip length in days, counting the departure day.' },
+    subs: { type: 'array', maxItems: 6, items: { type: 'string' }, description: 'Optional sub-groups such as buses, e.g. ["1 號車","2 號車"]; max 6, each max 10 characters.' },
+    lang: { type: 'string', description: 'Language for the card UI, the user\'s conversation language as BCP 47 (zh-Hant, zh-Hans, en, ja, ko, ms, id, vi, th, pt, es, hi, fr, de, it, cs, pl, uk).' },
+    stops: { type: 'array', maxItems: 60, items: STOP_SCHEMA, description: 'Meeting points (集合點) with explicit clock times. Each needs its local IANA time zone.' },
+    day_cards: { type: 'array', maxItems: 30, items: DAY_SCHEMA, description: 'Optional per-day info: notes and hotel.' },
+};
+const CODE_PROP = { type: 'string', description: 'The 10-character draft code returned by create_tour_draft.' };
+
+const VIEW_SCHEMA = {
+    type: 'object',
+    properties: {
+        code: { type: 'string' }, name: { type: 'string' }, start: { type: 'string' }, end: { type: 'string' }, days: { type: 'integer' },
+        subs: { type: 'array', items: { type: 'string' } }, lang: { type: 'string' },
+        stops: { type: 'array', items: { type: 'object' } }, day_cards: { type: 'array', items: { type: 'object' } },
+        ends: { type: 'object' }, link: { type: 'string' }, expires_at: { type: 'string' }, status: { type: 'string' },
+    },
+    required: ['code', 'name', 'start', 'days', 'link', 'status'],
+};
+
+const uiMeta = (invoking, invoked) => ({
+    ui: { resourceUri: WIDGET_URI },
+    'openai/outputTemplate': WIDGET_URI,
+    'openai/toolInvocation/invoking': invoking,
+    'openai/toolInvocation/invoked': invoked,
+    securitySchemes: [{ type: 'noauth' }],
+});
+
+const TOOLS = [
+    {
+        name: 'create_tour_draft',
+        title: '用旅行團開團（草稿）',
+        description: 'For tour leaders, tour guides and local guides: turn an itinerary into a TourChip (旅行團) group draft and show a group card with a QR code. '
+            + 'The leader then opens the link on their phone and the TourChip app creates the group (with meeting points and daily info) from the draft. '
+            + 'ChatGPT cannot create the group directly. Every meeting point must include its local IANA time zone (e.g. Taipei stops Asia/Taipei, Tokyo stops Asia/Tokyo). '
+            + 'Dissolve time is 23:59 of the last day in the last meeting point\'s time zone. ' + NO_PII
+            + ' If the server returns an error message, fix the field it names and call again.',
+        inputSchema: { type: 'object', additionalProperties: false, required: ['name', 'start', 'days'], properties: DRAFT_PROPS },
+        outputSchema: VIEW_SCHEMA,
+        annotations: { title: '用旅行團開團（草稿）', readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
+        _meta: uiMeta('正在整理行程…', '草稿好了'),
+    },
+    {
+        name: 'update_tour_draft',
+        title: '修改旅行團草稿',
+        description: 'Replace the whole content of an existing TourChip group draft (by its code), e.g. change dates or a meeting time, add meeting points, then show the updated card. '
+            + 'Send the complete itinerary again, not just the change. Drafts that were already used to create a group cannot be changed. ' + NO_PII,
+        inputSchema: { type: 'object', additionalProperties: false, required: ['code', 'name', 'start', 'days'], properties: { code: CODE_PROP, ...DRAFT_PROPS } },
+        outputSchema: VIEW_SCHEMA,
+        annotations: { title: '修改旅行團草稿', readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+        _meta: uiMeta('正在更新草稿…', '草稿更新好了'),
+    },
+    {
+        name: 'get_tour_draft',
+        title: '查看旅行團草稿',
+        description: 'Read a TourChip group draft by its 10-character code and show its card (meeting points, daily info, link, whether it was already used).',
+        inputSchema: { type: 'object', additionalProperties: false, required: ['code'], properties: { code: CODE_PROP } },
+        outputSchema: VIEW_SCHEMA,
+        annotations: { title: '查看旅行團草稿', readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+        _meta: uiMeta('正在讀取草稿…', '草稿在這裡'),
+    },
+];
+
+let widgetHtml = null;
+const widget = () => (widgetHtml ??= fs.readFileSync(path.join(__dirname, 'tourmcp_widget.html'), 'utf8'));
+
+const RESOURCE = {
+    uri: WIDGET_URI,
+    name: 'tour-draft-card',
+    title: '旅行團團卡',
+    description: 'TourChip group draft card: meeting points in local time, daily info, QR code and a button to open the TourChip app.',
+    mimeType: MIME,
+};
+const RESOURCE_META = {
+    ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } },
+    'openai/widgetDescription': 'Shows the TourChip group draft card with a QR code; the leader opens it on their phone to create the group in the TourChip app.',
+    'openai/widgetPrefersBorder': false,
+};
+
+/**
+ * @param {object} d
+ * @param {(cmd: any[]) => Promise<any>} d.cmd
+ * @param {(cmds: any[][]) => Promise<any[]>} d.pipe
+ * @param {(text: string) => boolean} [d.isDisallowed]
+ * @param {(text: string) => Promise<string>} [d.qrSvg]  連結 → QR code SVG（預設用 qrcode 套件）
+ * @param {() => number} [d.clock]
+ */
+function create(d) {
+    const clock = d.clock || Date.now;
+    const isDisallowed = d.isDisallowed || (() => false);
+    const qrSvg = d.qrSvg || ((text) => require('qrcode').toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0d1230', light: '#ffffff' } }));
+
+    const load = async (code) => {
+        if (!td.isDraftCode(code)) return null;
+        const raw = await d.cmd(['GET', td.KEY.draft(code)]);
+        try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    };
+
+    const fail = (message) => ({ isError: true, content: [{ type: 'text', text: message }] });
+
+    async function shown(code, draft, verb) {
+        const view = td.draftView(code, draft);
+        let svg = '';
+        try { svg = await qrSvg(view.link); } catch (e) { console.warn('[旅行團 MCP] QR code 失敗:', e.message); }
+        const stopsN = view.stops.length, daysN = view.day_cards.length;
+        const used = view.status === 'claimed';
+        return {
+            structuredContent: view,
+            content: [{
+                type: 'text',
+                text: `${verb} TourChip draft ${code}: "${view.name}", ${view.start} → ${view.end} (${view.days} days), ${stopsN} meeting point(s), ${daysN} day card(s). `
+                    + (used
+                        ? 'This draft was already used to create a group in the app.'
+                        : `Ask the user to open ${view.link} on their phone (or scan the QR code on the card) to create the group in the TourChip app. The draft expires in 7 days.`),
+            }],
+            _meta: { qrSvg: svg },
+        };
+    }
+
+    async function callTool(name, args, ctx) {
+        const now = clock();
+        const a = args || {};
+        if (name === 'get_tour_draft') {
+            const code = String(a.code || '').trim().toUpperCase();
+            const draft = await load(code);
+            if (!draft) return fail('Draft not found or expired (drafts last 7 days). Create a new one with create_tour_draft. ／ 找不到草稿或已過期（7 天），請重新建立。');
+            return shown(code, draft, 'Here is');
+        }
+        if (name === 'create_tour_draft') {
+            const rlKey = td.KEY.rl(ctx.ip);
+            const n = Number(await d.cmd(['INCR', rlKey]));
+            if (n === 1) await d.cmd(['EXPIRE', rlKey, String(td.RATE_WINDOW_S)]);
+            if (n > td.RATE_MAX) return fail('Too many drafts from this network in the last hour; try again later. ／ 這一小時建立太多草稿了，請稍後再試。');
+            const c = td.cleanDraft(a, now, isDisallowed);
+            if (!c.ok) { await d.cmd(['DECR', rlKey]).catch(() => 0); return fail(`${c.field}: ${c.message}`); }
+            let code = null;
+            for (let i = 0; i < 5 && !code; i++) {
+                const k = td.newDraftCode();
+                const draft = { ...c.draft, createdAt: now, updatedAt: now, status: 'pending', group: null };
+                if ((await d.cmd(['SET', td.KEY.draft(k), JSON.stringify(draft), 'NX', 'EX', String(td.DRAFT_TTL_S)])) === 'OK') code = k;
+            }
+            if (!code) return fail('Could not save the draft, please try again.');
+            await d.cmd(['HINCRBY', td.KEY.stats, 'created', '1']).catch(() => 0);
+            return shown(code, await load(code), 'Created');
+        }
+        if (name === 'update_tour_draft') {
+            const code = String(a.code || '').trim().toUpperCase();
+            const old = await load(code);
+            if (!old) return fail('Draft not found or expired (drafts last 7 days). Create a new one with create_tour_draft. ／ 找不到草稿或已過期，請重新建立。');
+            if (old.status === 'claimed') return fail('This draft was already used to create a group; change the itinerary in the TourChip app instead. ／ 這份草稿已經開團了，請在旅行團 App 裡修改行程。');
+            const c = td.cleanDraft(a, now, isDisallowed);
+            if (!c.ok) return fail(`${c.field}: ${c.message}`);
+            const draft = { ...c.draft, createdAt: old.createdAt, updatedAt: now, status: 'pending', group: null };
+            await d.cmd(['SET', td.KEY.draft(code), JSON.stringify(draft), 'EX', String(td.DRAFT_TTL_S)]);
+            await d.cmd(['HINCRBY', td.KEY.stats, 'updated', '1']).catch(() => 0);
+            return shown(code, draft, 'Updated');
+        }
+        return fail(`Unknown tool: ${name}`);
+    }
+
+    /** 給 MCP SDK 用：每個請求建一個無狀態的 Server */
+    function buildServer(ctx) {
+        const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
+        const T = require('@modelcontextprotocol/sdk/types.js');
+        const server = new Server(SERVER_INFO, {
+            capabilities: { tools: {}, resources: {} },
+            instructions: 'TourChip (旅行團) is a free app for tour leaders to gather their group: meeting calls, roll call, itinerary in local time. '
+                + 'Use create_tour_draft when a leader wants to turn an itinerary into a TourChip group; then tell them to open the link on their phone. ' + NO_PII,
+        });
+        server.setRequestHandler(T.ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+        server.setRequestHandler(T.CallToolRequestSchema, async (req) => {
+            try {
+                return await callTool(req.params.name, req.params.arguments, ctx);
+            } catch (e) {
+                console.error('[旅行團 MCP] 工具失敗:', req.params.name, e);
+                return fail('Server error, please try again later.');
+            }
+        });
+        server.setRequestHandler(T.ListResourcesRequestSchema, async () => ({ resources: [{ ...RESOURCE, _meta: RESOURCE_META }] }));
+        server.setRequestHandler(T.ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
+        server.setRequestHandler(T.ReadResourceRequestSchema, async (req) => {
+            if (req.params.uri !== WIDGET_URI) throw new Error(`Unknown resource: ${req.params.uri}`);
+            return { contents: [{ uri: WIDGET_URI, mimeType: MIME, text: widget(), _meta: RESOURCE_META }] };
+        });
+        return server;
+    }
+
+    /** HTTP 進入點（Firebase onRequest 或本機 http server；req.body 是已經解析好的 JSON） */
+    async function handle(req, res) {
+        const p = String(req.path || req.url || '/').split('?')[0];
+        if (req.method === 'GET' && (p === '/' || p === '')) {
+            return res.status(200).type('text/plain').send('TourChip MCP server. Connect ChatGPT to /mcp');
+        }
+        if (p !== '/mcp' && p !== '/mcp/') return res.status(404).json({ error: 'not_found' });
+        if (req.method !== 'POST') {
+            return res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null });
+        }
+        const size = req.rawBody ? req.rawBody.length : Buffer.byteLength(JSON.stringify(req.body || {}));
+        if (size > td.MAX_BODY) return res.status(413).json({ jsonrpc: '2.0', error: { code: -32600, message: 'Request too large (max 64 KB).' }, id: null });
+        const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js');
+        const server = buildServer({ ip: td.clientIp(req) });
+        const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+        res.on('close', () => { transport.close().catch(() => 0); server.close().catch(() => 0); });
+        try {
+            await server.connect(transport);
+            await transport.handleRequest(req, res, req.body);
+        } catch (e) {
+            console.error('[旅行團 MCP] 請求失敗:', e);
+            if (!res.headersSent) res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal server error' }, id: null });
+        }
+    }
+
+    return { handle, callTool, buildServer };
+}
+
+module.exports = { create, TOOLS, WIDGET_URI, MIME, RESOURCE, RESOURCE_META };

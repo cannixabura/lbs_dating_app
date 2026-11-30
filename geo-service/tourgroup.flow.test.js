@@ -613,3 +613,72 @@ test('送花感謝：多天的團在最後一天以前不能送', async () => {
     assert.equal((await call('ma', 'thank', { to: 'mh' })).code, 'not_yet');
     await call('mh', 'dissolve');
 });
+
+test('ChatGPT 草稿：draft_get 預覽 → create 帶 draft 開團（集合點、每日資訊一次套用）→ 同一份只能開一次；過期', async () => {
+    const start = now;
+    now = Date.UTC(2026, 10, 30, 2, 0);
+    const mcp = require('./tourmcp').create({ cmd: async (c) => run(c), pipe: async (cs) => cs.map((c) => run(c)), qrSvg: async () => '<svg></svg>', clock: () => now });
+    const made = await mcp.callTool('create_tour_draft', {
+        name: '東京賞楓五日團', start: '2026-12-10', days: 5, subs: ['1 號車', '2 號車'], lang: 'zh-Hant',
+        stops: [
+            { date: '2026-12-10', time: '07:30', tz: 'Asia/Taipei', place: '桃園機場第二航廈 3 號門' },
+            { date: '2026-12-11', time: '09:00', tz: 'Asia/Tokyo', place: '新宿飯店大廳' },
+            { date: '2026-12-13', time: '08:30', tz: 'Asia/Tokyo', place: '河口湖站', sub: '2 號車' },
+            { date: '2026-12-14', time: '10:00', tz: 'Asia/Tokyo', place: '成田機場第一航廈' },
+        ],
+        day_cards: [{ date: '2026-12-10', note: '晚餐自理', hotel: { name: '新宿王子飯店', addr: '東京都新宿區歌舞伎町 1-30-1', wifi: 'PRINCE', breakfast: '06:30–09:30' } }],
+    }, { ip: '7.7.7.7' });
+    const dcode = made.structuredContent.code;
+
+    // 預覽：不存在、格式不對 → draft_expired
+    assert.equal((await call('dh', 'draft_get', { code: 'ZZZZZZZZZZ' })).code, 'draft_expired');
+    assert.equal((await call('dh', 'draft_get', { code: 'abc' })).code, 'draft_expired');
+    let r = await call('dh', 'draft_get', { code: dcode.toLowerCase() });
+    assert.equal(r.success, true);
+    assert.equal(r.draft.name, '東京賞楓五日團');
+    assert.equal(r.draft.stops.length, 4);
+    assert.equal(run(['HGET', 'tdraft_stats', 'opened']), '1');
+
+    // 開團（App 送出表單上的團名、日期、天數、分組＋草稿代碼）
+    r = await call('dh', 'create', { name: '東京賞楓五日團', color: 'violet', days: 5, tz: 'Asia/Taipei', start: '2026-12-10', subs: ['1 號車', '2 號車'], draft: dcode });
+    assert.equal(r.success, true);
+    assert.deepEqual(r.draft, { stops: 4, days: 1, skipped: 0 });
+    const g = r.group;
+    assert.equal(g.stops.length, 4);
+    assert.equal(g.stops[0].at, tg.localTimeToMs('2026-12-10', '07:30', 'Asia/Taipei'));
+    assert.equal(g.stops[0].tz, 'Asia/Taipei');
+    assert.equal(g.stops[2].sub, 1);
+    assert.equal(g.stops[3].tz, 'Asia/Tokyo');
+    assert.equal(g.dayCards[0].hotel.name, '新宿王子飯店');
+    assert.equal(g.dayCards[0].hotel.wifi, 'PRINCE');
+    // 免費 3 天：還沒買天數券前，團在第 3 天（東京時間 23:59）結束；第 4、5 天的集合點先存著，買了就生效
+    assert.equal(g.days, 5);
+    assert.equal(g.endsAt, tg.endOfLocalDate('2026-12-12', 'Asia/Tokyo'));
+    assert.ok(run(['ZRANGEBYSCORE', tg.KEY.stopDue, '-inf', '+inf']).some((x) => x.startsWith(`${g.code}|`)));
+    assert.equal(run(['GET', `tdraft_group:${g.code}`]), dcode);
+    assert.equal(run(['HGET', 'tdraft_stats', 'claimed']), '1');
+    assert.equal(JSON.parse(run(['GET', `tdraft:${dcode}`])).status, 'claimed');
+
+    // 同一份草稿第二次：預覽與開團都回 draft_claimed；ChatGPT 端看得到已開團
+    assert.equal((await call('dh2', 'draft_get', { code: dcode })).code, 'draft_claimed');
+    assert.equal((await call('dh2', 'create', { name: 'x', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10', draft: dcode })).code, 'draft_claimed');
+    assert.equal((await call('dh2', 'status')).group, null);
+    assert.equal((await mcp.callTool('get_tour_draft', { code: dcode }, {})).structuredContent.status, 'claimed');
+
+    // 領隊改了出發日與分組：集合點依第幾天平移，分組依名稱對應；已經在團裡的人不能用草稿開團
+    const d2 = (await mcp.callTool('create_tour_draft', { name: '大阪', start: '2026-12-10', days: 3, subs: ['A 車'], stops: [{ date: '2026-12-11', time: '09:00', tz: 'Asia/Tokyo', place: '難波', sub: 'A 車' }] }, { ip: '7.7.7.7' })).structuredContent.code;
+    assert.equal((await call('dh', 'create', { name: '大阪', color: 'violet', days: 3, tz: 'Asia/Taipei', start: '2026-12-20', draft: d2 })).code, 'in_group');
+    assert.equal(run(['GET', `tdraft_claimed:${d2}`]), null); // 被擋下的不會上鎖
+    r = await call('dh3', 'create', { name: '大阪', color: 'violet', days: 3, tz: 'Asia/Taipei', start: '2026-12-20', subs: ['B 車'], draft: d2 });
+    assert.equal(r.group.stops[0].at, tg.localTimeToMs('2026-12-21', '09:00', 'Asia/Tokyo'));
+    assert.equal(r.group.stops[0].sub, null);
+
+    // 過期：key 不見了 → draft_expired；一般開團（不帶 draft）照舊
+    const d3 = (await mcp.callTool('create_tour_draft', { name: '京都', start: '2026-12-10', days: 2 }, { ip: '7.7.7.7' })).structuredContent.code;
+    run(['DEL', `tdraft:${d3}`]);
+    assert.equal((await call('dh4', 'create', { name: '京都', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10', draft: d3 })).code, 'draft_expired');
+    assert.equal((await call('dh4', 'create', { name: '京都', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10' })).success, true);
+
+    for (const u of ['dh', 'dh3', 'dh4']) await call(u, 'dissolve');
+    now = start;
+});

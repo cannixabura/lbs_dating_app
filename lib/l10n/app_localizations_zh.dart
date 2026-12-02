@@ -785,7 +785,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '氣泡太密集時會合成一顆光球「這裡有 N 個心情」，點一下就展開成一圈，每顆都點得到；點中間或空白處收起。';
 
   @override
-  String get guideS3L5 => '名字前有「示範」的是示範對象，由程式自動回應，不是真人，可以用來體驗所有功能。';
+  String get guideS3L5 =>
+      '名字前有「示範」的是示範對象，由程式自動回應，不是真人，可以用來體驗所有功能。平行宇宙列出的每座城市，中央車站附近也有示範對象，暱稱和心情用當地語言。';
 
   @override
   String get guideS3L6 => '附近都沒有人時，畫面下方會出現「你是今晚第一道光」，可以邀請朋友一起點亮街區。';
@@ -895,7 +896,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideS10L2 => '設定 →「我的心情軌跡」可以回顧你寫過的心情與地點，資料只存在你的手機上，可以隨時關閉或清除。';
 
   @override
-  String get guideS11Title => '17. 設定與通知';
+  String get guideS11Title => '18. 設定與通知';
 
   @override
   String get guideS11L1 => '「每晚提醒」：每天 21:30 一則溫和的提醒，可以在設定裡開關。';
@@ -907,7 +908,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideS11L3 => '每週五 21:00–23:00 是「點亮之夜」，大家一起上線，城市最亮。';
 
   @override
-  String get guideS12Title => '18. 檢舉與封鎖';
+  String get guideS12Title => '19. 檢舉與封鎖';
 
   @override
   String get guideS12L1 =>
@@ -923,7 +924,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideS12L4 => '遇到立即的危險，請直接撥打 110。';
 
   @override
-  String get guideS13Title => '19. 隱私與帳號';
+  String get guideS13Title => '20. 隱私與帳號';
 
   @override
   String get guideS13L1 =>
@@ -3736,6 +3737,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widgetNoCity => '打開 App 打卡，看看城市的心情';
+
+  @override
+  String get guideS17L17 =>
+      'Q2 語音直播：開量子集會時選「Q2 · 1 小時」（最多 200 人）或「Q2 · 2 小時」（最多 1000 人），主持席在 101 旁第 2 圈。除了量子集會原有的功能，主持人可以用語音對所有參加者直播、邀請舉手的人上台說話；參加者可以收聽、舉手、用文字提問和按讚。直播不錄音，背景音樂只能用自己有權使用的。';
+
+  @override
+  String get guideS20Title => '17. 桌面小工具';
+
+  @override
+  String get guideS20L1 =>
+      '三個小工具：「城市心情天氣」顯示你上次打卡的城市今晚的匿名心情比例（少於 10 人時只顯示「城市很安靜」）；「艾婭今日一句」早上、下午、晚上、深夜各換一句；「收件匣」顯示等你的微光、禮物與低語穿越的數量。';
+
+  @override
+  String get guideS20L2 =>
+      '加入方式：先在 App 裡打卡一次，小工具才知道你在哪座城市。iPhone：長按桌面空白處 → 左上角「＋」→ 搜尋「城市低語」；Android：長按桌面空白處 →「小工具」→ 找到「城市低語」。';
+
+  @override
+  String get guideS20L3 =>
+      '小工具不讀定位，也不會替你打卡，只記得你上次自己打卡的城市；收件匣只顯示數字，不會把任何人的名字或訊息放在桌面上。資料大約每 30 分鐘更新一次，點小工具就會打開 App。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -4518,7 +4538,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '气泡太密集时会合成一颗光球「这里有 N 个心情」，点一下就展开成一圈，每颗都点得到；点中间或空白处收起。';
 
   @override
-  String get guideS3L5 => '名字前有「示范」的是示范对象，由程序自动回应，不是真人，可以用来体验所有功能。';
+  String get guideS3L5 =>
+      '名字前有「示范」的是示范对象，由程序自动回应，不是真人，可以用来体验所有功能。平行宇宙列出的每座城市，中央车站附近也有示范对象，昵称和心情用当地语言。';
 
   @override
   String get guideS3L6 => '附近都没有人时，画面下方会出现「你是今晚第一道光」，可以邀请朋友一起点亮街区。';
@@ -4628,7 +4649,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guideS10L2 => '设置 →「我的心情轨迹」可以回顾你写过的心情与地点，数据只存在你的手机上，可以随时关闭或清除。';
 
   @override
-  String get guideS11Title => '17. 设置与通知';
+  String get guideS11Title => '18. 设置与通知';
 
   @override
   String get guideS11L1 => '「每晚提醒」：每天 21:30 一则温和的提醒，可以在设置里开关。';
@@ -4640,7 +4661,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guideS11L3 => '每周五 21:00–23:00 是「点亮之夜」，大家一起上线，城市最亮。';
 
   @override
-  String get guideS12Title => '18. 举报与屏蔽';
+  String get guideS12Title => '19. 举报与屏蔽';
 
   @override
   String get guideS12L1 =>
@@ -4656,7 +4677,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guideS12L4 => '遇到紧急危险，请直接拨打当地的紧急电话（台湾为 110）。';
 
   @override
-  String get guideS13Title => '19. 隐私与账号';
+  String get guideS13Title => '20. 隐私与账号';
 
   @override
   String get guideS13L1 =>
@@ -7469,4 +7490,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get widgetNoCity => '打开 App 打卡，看看城市的心情';
+
+  @override
+  String get guideS17L17 =>
+      'Q2 语音直播：开量子集会时选「Q2 · 1 小时」（最多 200 人）或「Q2 · 2 小时」（最多 1000 人），主持席在 101 旁第 2 圈。除了量子集会原有的功能，主持人可以用语音对所有参加者直播、邀请举手的人上台说话；参加者可以收听、举手、用文字提问和点赞。直播不录音，背景音乐只能用自己有权使用的。';
+
+  @override
+  String get guideS20Title => '17. 桌面小组件';
+
+  @override
+  String get guideS20L1 =>
+      '三个小组件：「城市心情天气」显示你上次打卡的城市今晚的匿名心情比例（少于 10 人时只显示「城市很安静」）；「艾娅今日一句」早上、下午、晚上、深夜各换一句；「收件箱」显示等你的微光、礼物与低语穿越的数量。';
+
+  @override
+  String get guideS20L2 =>
+      '添加方式：先在 App 里打卡一次，小组件才知道你在哪座城市。iPhone：长按桌面空白处 → 左上角「＋」→ 搜索「城市低语」；Android：长按桌面空白处 →「小组件」→ 找到「城市低语」。';
+
+  @override
+  String get guideS20L3 =>
+      '小组件不读取定位，也不会替你打卡，只记得你上次自己打卡的城市；收件箱只显示数字，不会把任何人的名字或消息放在桌面上。数据大约每 30 分钟更新一次，点小组件就会打开 App。';
 }

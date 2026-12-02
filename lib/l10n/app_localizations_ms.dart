@@ -841,7 +841,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      'Nama yang bermula dengan Demo ialah orang demo yang membalas secara automatik. Mereka bukan orang sebenar, dan anda boleh mencuba semua ciri dengan mereka.';
+      'Nama yang bermula dengan Demo ialah orang demo yang membalas secara automatik. Mereka bukan orang sebenar, dan anda boleh mencuba semua ciri dengan mereka. Setiap bandar dalam Alam Selari juga ada orang demo berhampiran stesen pusatnya, dengan nama samaran dan mood dalam bahasa tempatan.';
 
   @override
   String get guideS3L6 =>
@@ -969,7 +969,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tetapan → Jejak mood saya membolehkan anda melihat semula mood dan tempat yang pernah anda tulis. Ia disimpan hanya dalam telefon anda, dan anda boleh mematikan atau mengosongkannya bila-bila masa.';
 
   @override
-  String get guideS11Title => '17. Tetapan dan pemberitahuan';
+  String get guideS11Title => '18. Tetapan dan pemberitahuan';
 
   @override
   String get guideS11L1 =>
@@ -984,7 +984,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Setiap Jumaat 21:00 hingga 23:00 ialah Malam Bercahaya, apabila semua dalam talian bersama dan bandar paling terang.';
 
   @override
-  String get guideS12Title => '18. Laporan dan sekatan';
+  String get guideS12Title => '19. Laporan dan sekatan';
 
   @override
   String get guideS12L1 =>
@@ -1003,7 +1003,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Jika anda dalam bahaya segera, hubungi nombor kecemasan tempatan (999 di Malaysia, 110 di Taiwan).';
 
   @override
-  String get guideS13Title => '19. Privasi dan akaun anda';
+  String get guideS13Title => '20. Privasi dan akaun anda';
 
   @override
   String get guideS13L1 =>
@@ -4001,4 +4001,23 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get widgetNoCity =>
       'Buka aplikasi dan daftar masuk untuk lihat mood kota';
+
+  @override
+  String get guideS17L17 =>
+      'Siaran suara Q2: semasa menganjurkan, pilih Q2 · 1 jam (sehingga 200 orang) atau Q2 · 2 jam (sehingga 1,000); tempat duduk hos di gelang 2 sebelah 101. Selain semua fungsi Perhimpunan Kuantum, hos boleh bercakap secara langsung kepada semua peserta dan menjemput orang yang angkat tangan ke pentas; peserta boleh mendengar, angkat tangan, bertanya secara teks dan menyukainya. Siaran tidak dirakam, dan muzik latar mesti muzik yang anda berhak gunakan.';
+
+  @override
+  String get guideS20Title => '17. Widget skrin utama';
+
+  @override
+  String get guideS20L1 =>
+      'Tiga widget: Cuaca mood kota menunjukkan campuran mood tanpa nama malam ini di bandar daftar masuk terakhir anda (kurang 10 orang, ia hanya kata bandar sunyi); Kata AIYA hari ini bertukar pada waktu pagi, petang, malam dan lewat malam; Peti masuk menunjukkan bilangan cahaya, hadiah dan surat yang menanti anda.';
+
+  @override
+  String get guideS20L2 =>
+      'Cara menambah: daftar masuk sekali dalam aplikasi dahulu supaya widget tahu bandar anda. iPhone: tekan lama ruang kosong skrin utama → + di kiri atas → cari Mood Whisper. Android: tekan lama skrin utama → Widget → cari Mood Whisper.';
+
+  @override
+  String get guideS20L3 =>
+      'Widget tidak membaca lokasi dan tidak mendaftar masuk untuk anda; ia hanya ingat bandar tempat anda daftar masuk sendiri kali terakhir. Peti masuk hanya menunjukkan nombor, tiada nama atau mesej sesiapa. Data dikemas kini kira-kira setiap 30 minit, dan menekan widget membuka aplikasi.';
 }

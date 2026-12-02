@@ -1506,7 +1506,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideS3L5.
   ///
   /// In zh, this message translates to:
-  /// **'名字前有「示範」的是示範對象，由程式自動回應，不是真人，可以用來體驗所有功能。'**
+  /// **'名字前有「示範」的是示範對象，由程式自動回應，不是真人，可以用來體驗所有功能。平行宇宙列出的每座城市，中央車站附近也有示範對象，暱稱和心情用當地語言。'**
   String get guideS3L5;
 
   /// No description provided for @guideS3L6.
@@ -1710,7 +1710,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideS11Title.
   ///
   /// In zh, this message translates to:
-  /// **'17. 設定與通知'**
+  /// **'18. 設定與通知'**
   String get guideS11Title;
 
   /// No description provided for @guideS11L1.
@@ -1734,7 +1734,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideS12Title.
   ///
   /// In zh, this message translates to:
-  /// **'18. 檢舉與封鎖'**
+  /// **'19. 檢舉與封鎖'**
   String get guideS12Title;
 
   /// No description provided for @guideS12L1.
@@ -1764,7 +1764,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideS13Title.
   ///
   /// In zh, this message translates to:
-  /// **'19. 隱私與帳號'**
+  /// **'20. 隱私與帳號'**
   String get guideS13Title;
 
   /// No description provided for @guideS13L1.
@@ -6758,6 +6758,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'打開 App 打卡，看看城市的心情'**
   String get widgetNoCity;
+
+  /// No description provided for @guideS17L17.
+  ///
+  /// In zh, this message translates to:
+  /// **'Q2 語音直播：開量子集會時選「Q2 · 1 小時」（最多 200 人）或「Q2 · 2 小時」（最多 1000 人），主持席在 101 旁第 2 圈。除了量子集會原有的功能，主持人可以用語音對所有參加者直播、邀請舉手的人上台說話；參加者可以收聽、舉手、用文字提問和按讚。直播不錄音，背景音樂只能用自己有權使用的。'**
+  String get guideS17L17;
+
+  /// No description provided for @guideS20Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'17. 桌面小工具'**
+  String get guideS20Title;
+
+  /// No description provided for @guideS20L1.
+  ///
+  /// In zh, this message translates to:
+  /// **'三個小工具：「城市心情天氣」顯示你上次打卡的城市今晚的匿名心情比例（少於 10 人時只顯示「城市很安靜」）；「艾婭今日一句」早上、下午、晚上、深夜各換一句；「收件匣」顯示等你的微光、禮物與低語穿越的數量。'**
+  String get guideS20L1;
+
+  /// No description provided for @guideS20L2.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入方式：先在 App 裡打卡一次，小工具才知道你在哪座城市。iPhone：長按桌面空白處 → 左上角「＋」→ 搜尋「城市低語」；Android：長按桌面空白處 →「小工具」→ 找到「城市低語」。'**
+  String get guideS20L2;
+
+  /// No description provided for @guideS20L3.
+  ///
+  /// In zh, this message translates to:
+  /// **'小工具不讀定位，也不會替你打卡，只記得你上次自己打卡的城市；收件匣只顯示數字，不會把任何人的名字或訊息放在桌面上。資料大約每 30 分鐘更新一次，點小工具就會打開 App。'**
+  String get guideS20L3;
 }
 
 class _AppLocalizationsDelegate

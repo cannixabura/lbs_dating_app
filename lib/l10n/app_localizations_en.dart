@@ -887,7 +887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      'Names starting with Demo belong to demo people who reply automatically. They aren\'t real, and you can use them to try every feature.';
+      'Names starting with Demo belong to demo people who reply automatically. They aren\'t real, and you can use them to try every feature. Every city listed in Parallel Universe also has demo people near its central station, with nicknames and moods in the local language.';
 
   @override
   String get guideS3L6 =>
@@ -1015,7 +1015,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings → My mood trail lets you look back at the moods and places you\'ve written. It\'s stored only on your phone, and you can turn it off or clear it at any time.';
 
   @override
-  String get guideS11Title => '17. Settings and notifications';
+  String get guideS11Title => '18. Settings and notifications';
 
   @override
   String get guideS11L1 =>
@@ -1030,7 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every Friday from 21:00 to 23:00 is Light-up Night, when everyone comes online together and the city shines brightest.';
 
   @override
-  String get guideS12Title => '18. Reporting and blocking';
+  String get guideS12Title => '19. Reporting and blocking';
 
   @override
   String get guideS12L1 =>
@@ -1049,7 +1049,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you\'re in immediate danger, call your local emergency number (110 in Taiwan).';
 
   @override
-  String get guideS13Title => '19. Privacy and your account';
+  String get guideS13Title => '20. Privacy and your account';
 
   @override
   String get guideS13L1 =>
@@ -4064,4 +4064,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetNoCity =>
       'Open the app and check in to see your city\'s mood';
+
+  @override
+  String get guideS17L17 =>
+      'Q2 voice live: when hosting, choose Q2 · 1 hour (up to 200 people) or Q2 · 2 hours (up to 1,000); the host seat is on ring 2 beside 101. On top of everything a Quantum Assembly can do, the host can speak live to all participants and invite people who raise a hand on stage; participants can listen, raise a hand, ask questions in text and like them. Live audio is not recorded, and background music must be music you have the right to use.';
+
+  @override
+  String get guideS20Title => '17. Home-screen widgets';
+
+  @override
+  String get guideS20L1 =>
+      'Three widgets: City mood weather shows tonight\'s anonymous mood mix in the city of your last check-in (under 10 people it only says the city is quiet); AIYA\'s line today changes in the morning, afternoon, evening and late at night; Inbox shows how many glimmers, gifts and letters to the future are waiting for you.';
+
+  @override
+  String get guideS20L2 =>
+      'To add one: check in once in the app first so the widget knows your city. iPhone: touch and hold an empty spot on the home screen → + at top left → search Mood Whisper. Android: touch and hold the home screen → Widgets → find Mood Whisper.';
+
+  @override
+  String get guideS20L3 =>
+      'Widgets never read your location and never check you in; they only remember the city where you last checked in yourself. Inbox shows numbers only, never anyone\'s name or messages. Data refreshes about every 30 minutes, and tapping a widget opens the app.';
 }

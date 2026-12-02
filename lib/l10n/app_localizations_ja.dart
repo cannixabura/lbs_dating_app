@@ -796,7 +796,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      '名前の前に「デモ」とあるのはデモ用の相手で、自動で返信します。実在の人ではないので、すべての機能を試すのに使えます。';
+      '名前の前に「デモ」とあるのはデモ用の相手で、自動で返信します。実在の人ではないので、すべての機能を試すのに使えます。パラレルユニバースに並ぶ各都市の中央駅のまわりにもデモの人がいて、ニックネームと気分は現地の言葉です。';
 
   @override
   String get guideS3L6 => '近くに誰もいないときは、画面の下に「あなたが今夜最初の光」と表示され、友だちを誘って街区を照らせます。';
@@ -917,7 +917,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '設定 →「ムードの軌跡」で、これまで書いたムードと場所を振り返れます。データはこの端末にだけ保存され、いつでもオフにしたり消去したりできます。';
 
   @override
-  String get guideS11Title => '17. 設定と通知';
+  String get guideS11Title => '18. 設定と通知';
 
   @override
   String get guideS11L1 => '「夜のリマインダー」：毎晩 21:30 にやさしいお知らせが届きます。設定でオン・オフできます。';
@@ -931,7 +931,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '毎週金曜 21:00〜23:00 は「ライトアップナイト」。みんなで一緒にオンラインになると、街がいちばん明るくなります。';
 
   @override
-  String get guideS12Title => '18. 通報とブロック';
+  String get guideS12Title => '19. 通報とブロック';
 
   @override
   String get guideS12L1 =>
@@ -950,7 +950,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '差し迫った危険があるときは、すぐに現地の緊急通報番号（日本は 110、台湾は 110）に電話してください。';
 
   @override
-  String get guideS13Title => '19. プライバシーとアカウント';
+  String get guideS13Title => '20. プライバシーとアカウント';
 
   @override
   String get guideS13L1 =>
@@ -3795,4 +3795,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get widgetNoCity => 'アプリでチェックインして街の気分を見よう';
+
+  @override
+  String get guideS17L17 =>
+      'Q2 ボイスライブ：量子集会を開くときに「Q2・1 時間」（最大 200 人）か「Q2・2 時間」（最大 1000 人）を選ぶと、主催席は 101 横の第 2 リングになります。量子集会の機能に加えて、主催者は参加者全員に声でライブ配信し、手を挙げた人をステージに招けます。参加者は聴く・手を挙げる・テキストで質問していいねができます。ライブは録音されず、BGM は自分が使う権利を持つ音楽だけにしてください。';
+
+  @override
+  String get guideS20Title => '17. ホーム画面ウィジェット';
+
+  @override
+  String get guideS20L1 =>
+      '3 つのウィジェット：「街の気分予報」は最後にチェックインした街の今夜の匿名の気分の割合（10 人未満のときは「街は静か」とだけ表示）、「アイヤの今日のひとこと」は朝・昼・夜・深夜で変わり、「受信箱」はあなたを待つひかり・ギフト・手紙の数を表示します。';
+
+  @override
+  String get guideS20L2 =>
+      '追加方法：まずアプリで一度チェックインすると、ウィジェットがあなたの街を知ります。iPhone：ホーム画面の何もない所を長押し → 左上の「＋」→「Mood Whisper」を検索。Android：ホーム画面を長押し →「ウィジェット」→「Mood Whisper」を探します。';
+
+  @override
+  String get guideS20L3 =>
+      'ウィジェットは位置情報を読まず、チェックインもしません。覚えているのは自分で最後にチェックインした街だけです。受信箱は数字だけで、誰かの名前やメッセージはホーム画面に出ません。データは約 30 分ごとに更新され、タップするとアプリが開きます。';
 }

@@ -838,7 +838,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      'Tên bắt đầu bằng Mẫu là người mẫu tự động trả lời. Họ không phải người thật, bạn có thể dùng để thử mọi tính năng.';
+      'Tên bắt đầu bằng Mẫu là người mẫu tự động trả lời. Họ không phải người thật, bạn có thể dùng để thử mọi tính năng. Mỗi thành phố trong Vũ trụ song song cũng có người demo gần ga trung tâm, với biệt danh và tâm trạng bằng ngôn ngữ địa phương.';
 
   @override
   String get guideS3L6 =>
@@ -966,7 +966,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cài đặt → Dấu vết tâm trạng cho bạn xem lại những tâm trạng và nơi bạn đã viết. Dữ liệu chỉ lưu trên điện thoại, có thể tắt hoặc xóa bất cứ lúc nào.';
 
   @override
-  String get guideS11Title => '17. Cài đặt và thông báo';
+  String get guideS11Title => '18. Cài đặt và thông báo';
 
   @override
   String get guideS11L1 =>
@@ -981,7 +981,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mỗi thứ Sáu từ 21:00 đến 23:00 là Đêm Thắp Sáng, khi mọi người cùng online và thành phố sáng nhất.';
 
   @override
-  String get guideS12Title => '18. Báo cáo và chặn';
+  String get guideS12Title => '19. Báo cáo và chặn';
 
   @override
   String get guideS12L1 =>
@@ -1000,7 +1000,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nếu bạn đang gặp nguy hiểm khẩn cấp, hãy gọi ngay số khẩn cấp tại địa phương (113 ở Việt Nam, 110 ở Đài Loan).';
 
   @override
-  String get guideS13Title => '19. Quyền riêng tư và tài khoản';
+  String get guideS13Title => '20. Quyền riêng tư và tài khoản';
 
   @override
   String get guideS13L1 =>
@@ -3968,4 +3968,23 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get widgetNoCity =>
       'Mở ứng dụng và check-in để xem tâm trạng thành phố';
+
+  @override
+  String get guideS17L17 =>
+      'Phát trực tiếp giọng nói Q2: khi tổ chức, chọn Q2 · 1 giờ (tối đa 200 người) hoặc Q2 · 2 giờ (tối đa 1.000); ghế chủ trì ở vòng 2 cạnh 101. Ngoài mọi chức năng của Buổi tụ họp lượng tử, chủ trì có thể nói trực tiếp với tất cả người tham gia và mời người giơ tay lên sân khấu; người tham gia có thể nghe, giơ tay, đặt câu hỏi bằng chữ và thích. Buổi phát không được ghi âm, và nhạc nền phải là nhạc bạn có quyền sử dụng.';
+
+  @override
+  String get guideS20Title => '17. Tiện ích màn hình chính';
+
+  @override
+  String get guideS20L1 =>
+      'Ba tiện ích: Thời tiết tâm trạng cho thấy tỉ lệ tâm trạng ẩn danh đêm nay ở thành phố bạn check-in gần nhất (dưới 10 người thì chỉ ghi thành phố đang yên); Lời AIYA hôm nay đổi vào buổi sáng, chiều, tối và khuya; Hộp thư cho biết số tia sáng, quà và thư đang chờ bạn.';
+
+  @override
+  String get guideS20L2 =>
+      'Cách thêm: hãy check-in một lần trong ứng dụng để tiện ích biết thành phố của bạn. iPhone: chạm và giữ chỗ trống trên màn hình chính → + ở góc trên bên trái → tìm Mood Whisper. Android: chạm và giữ màn hình chính → Tiện ích → tìm Mood Whisper.';
+
+  @override
+  String get guideS20L3 =>
+      'Tiện ích không đọc vị trí và không check-in thay bạn; nó chỉ nhớ thành phố bạn tự check-in lần cuối. Hộp thư chỉ hiện con số, không có tên hay tin nhắn của ai. Dữ liệu cập nhật khoảng 30 phút một lần, chạm vào tiện ích sẽ mở ứng dụng.';
 }

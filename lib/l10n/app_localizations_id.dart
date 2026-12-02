@@ -838,7 +838,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      'Nama yang diawali Demo adalah orang demo yang membalas otomatis. Mereka bukan orang sungguhan, dan bisa dipakai untuk mencoba semua fitur.';
+      'Nama yang diawali Demo adalah orang demo yang membalas otomatis. Mereka bukan orang sungguhan, dan bisa dipakai untuk mencoba semua fitur. Setiap kota di Alam Paralel juga punya orang demo di dekat stasiun pusatnya, dengan nama panggilan dan suasana hati dalam bahasa setempat.';
 
   @override
   String get guideS3L6 =>
@@ -966,7 +966,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengaturan → Jejak mood-ku memungkinkanmu melihat kembali mood dan tempat yang pernah kamu tulis. Hanya disimpan di ponselmu, dan bisa dimatikan atau dihapus kapan saja.';
 
   @override
-  String get guideS11Title => '17. Pengaturan dan notifikasi';
+  String get guideS11Title => '18. Pengaturan dan notifikasi';
 
   @override
   String get guideS11L1 =>
@@ -981,7 +981,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Setiap Jumat pukul 21.00–23.00 adalah Malam Bercahaya, saat semua orang online bersama dan kota paling terang.';
 
   @override
-  String get guideS12Title => '18. Laporan dan blokir';
+  String get guideS12Title => '19. Laporan dan blokir';
 
   @override
   String get guideS12L1 =>
@@ -1000,7 +1000,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Jika kamu dalam bahaya mendesak, hubungi nomor darurat setempat (112 di Indonesia, 110 di Taiwan).';
 
   @override
-  String get guideS13Title => '19. Privasi dan akunmu';
+  String get guideS13Title => '20. Privasi dan akunmu';
 
   @override
   String get guideS13L1 =>
@@ -3982,4 +3982,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get widgetNoCity =>
       'Buka aplikasi dan check-in untuk lihat suasana kota';
+
+  @override
+  String get guideS17L17 =>
+      'Siaran suara Q2: saat mengadakan, pilih Q2 · 1 jam (hingga 200 orang) atau Q2 · 2 jam (hingga 1.000); kursi tuan rumah ada di cincin 2 di samping 101. Selain semua fitur Majelis Kuantum, tuan rumah bisa berbicara langsung ke semua peserta dan mengundang yang mengangkat tangan ke panggung; peserta bisa mendengarkan, mengangkat tangan, bertanya lewat teks, dan menyukainya. Siaran tidak direkam, dan musik latar harus musik yang kamu punya hak untuk memakainya.';
+
+  @override
+  String get guideS20Title => '17. Widget layar utama';
+
+  @override
+  String get guideS20L1 =>
+      'Tiga widget: Cuaca suasana kota menampilkan campuran suasana anonim malam ini di kota tempat kamu terakhir check-in (di bawah 10 orang hanya tertulis kota sedang sepi); Kata AIYA hari ini berganti pagi, siang, malam, dan larut malam; Kotak masuk menampilkan jumlah cahaya, hadiah, dan surat yang menunggumu.';
+
+  @override
+  String get guideS20L2 =>
+      'Cara menambah: check-in sekali dulu di aplikasi supaya widget tahu kotamu. iPhone: tekan lama area kosong layar utama → + di kiri atas → cari Mood Whisper. Android: tekan lama layar utama → Widget → cari Mood Whisper.';
+
+  @override
+  String get guideS20L3 =>
+      'Widget tidak membaca lokasi dan tidak check-in untukmu; widget hanya ingat kota tempat kamu terakhir check-in sendiri. Kotak masuk hanya menampilkan angka, tanpa nama atau pesan siapa pun. Data diperbarui sekitar setiap 30 menit, dan mengetuk widget membuka aplikasi.';
 }

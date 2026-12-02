@@ -892,7 +892,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideS3L5 =>
-      'Los nombres que empiezan con Demo son personas de demostración que responden automáticamente. No son reales y puedes usarlas para probar todo.';
+      'Los nombres que empiezan con Demo son personas de demostración que responden automáticamente. No son reales y puedes usarlas para probar todo. Cada ciudad del Universo Paralelo también tiene personas de demostración cerca de su estación central, con apodos y ánimos en el idioma local.';
 
   @override
   String get guideS3L6 =>
@@ -1020,7 +1020,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Configuración → Mi rastro de ánimo te deja repasar los estados de ánimo y lugares que escribiste. Se guarda solo en tu teléfono, y puedes desactivarlo o borrarlo cuando quieras.';
 
   @override
-  String get guideS11Title => '17. Configuración y notificaciones';
+  String get guideS11Title => '18. Configuración y notificaciones';
 
   @override
   String get guideS11L1 =>
@@ -1035,7 +1035,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cada viernes de 21:00 a 23:00 es la Noche de Luz: todos se conectan juntos y la ciudad brilla más.';
 
   @override
-  String get guideS12Title => '18. Denuncias y bloqueos';
+  String get guideS12Title => '19. Denuncias y bloqueos';
 
   @override
   String get guideS12L1 =>
@@ -1054,7 +1054,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Si estás en peligro inmediato, llama al número de emergencias local (911 en Argentina).';
 
   @override
-  String get guideS13Title => '19. Privacidad y tu cuenta';
+  String get guideS13Title => '20. Privacidad y tu cuenta';
 
   @override
   String get guideS13L1 =>
@@ -4071,4 +4071,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get widgetNoCity =>
       'Abrí la app y hacé check-in para ver el ánimo de la ciudad';
+
+  @override
+  String get guideS17L17 =>
+      'Voz en directo Q2: al organizar, elegí Q2 · 1 hora (hasta 200 personas) o Q2 · 2 horas (hasta 1.000); el asiento del anfitrión queda en el anillo 2, junto al 101. Además de todo lo que hace una Asamblea Cuántica, el anfitrión puede hablar en directo con todos y subir al escenario a quien levante la mano; los participantes pueden escuchar, levantar la mano, preguntar por texto y dar me gusta. El directo no se graba, y la música de fondo tiene que ser música que tengas derecho a usar.';
+
+  @override
+  String get guideS20Title => '17. Widgets de la pantalla de inicio';
+
+  @override
+  String get guideS20L1 =>
+      'Tres widgets: Clima de ánimo de la ciudad muestra la mezcla anónima de ánimos de hoy en la ciudad de tu último check-in (con menos de 10 personas solo dice que la ciudad está tranquila); La frase de AIYA hoy cambia a la mañana, la tarde, la noche y la madrugada; Bandeja de entrada muestra cuántos destellos, regalos y cartas te esperan.';
+
+  @override
+  String get guideS20L2 =>
+      'Para agregarlos: hacé check-in una vez en la app para que el widget sepa tu ciudad. iPhone: mantené presionado un espacio vacío de la pantalla de inicio → + arriba a la izquierda → buscá Mood Whisper. Android: mantené presionada la pantalla de inicio → Widgets → buscá Mood Whisper.';
+
+  @override
+  String get guideS20L3 =>
+      'Los widgets nunca leen tu ubicación ni hacen check-in por vos; solo recuerdan la ciudad donde hiciste check-in por última vez. La bandeja solo muestra números, nunca nombres ni mensajes. Los datos se actualizan cada 30 minutos aproximadamente, y al tocar el widget se abre la app.';
 }

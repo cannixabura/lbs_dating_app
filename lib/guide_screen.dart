@@ -100,6 +100,7 @@ class GuideScreen extends StatelessWidget {
       tr.guideS17L12,
       tr.guideS17L16,
       tr.guideS17L13,
+      tr.guideS17L17,
       tr.guideS17L14,
       tr.guideS17L15,
     ]),
@@ -124,6 +125,11 @@ class GuideScreen extends StatelessWidget {
       tr.guideS15L1,
       tr.guideS15L2,
       tr.guideS15L3,
+    ]),
+    (Icons.widgets_outlined, tr.guideS20Title, [
+      tr.guideS20L1,
+      tr.guideS20L2,
+      tr.guideS20L3,
     ]),
     (Icons.tune, tr.guideS11Title, [
       tr.guideS11L1,

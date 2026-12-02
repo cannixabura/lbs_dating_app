@@ -142,6 +142,16 @@ TEMPLATE = """<!doctype html>
   footer a { color: var(--ink-muted); text-decoration: none; }
   :focus-visible { outline: 2px solid var(--aurora-violet); outline-offset: 2px; }
   @media (max-width: 480px) { .toc ol { columns: 1; } }
+  /* 頁尾：Softchip 所有 App 的圖示與官網連結 */
+  .sc-apps { flex: 1 0 100%; width: 100%; box-sizing: border-box; margin: 20px 0 16px; padding-top: 18px; border-top: 1px solid var(--night-600, rgba(169,156,255,.18)); }
+  .sc-apps-title { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; color: var(--ink-faint, #8f88b8); }
+  .sc-apps ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 16px; }
+  .sc-apps a { display: flex; align-items: center; gap: 12px; color: var(--ink-muted, #c9c2ff); text-decoration: none; min-width: 0; }
+  .sc-apps a:hover span, .sc-apps a:focus-visible span { color: var(--ink, #f2eeff); text-decoration: underline; }
+  .sc-apps img { width: 48px; height: 48px; border-radius: 11px; flex: none; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .sc-apps span { display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; min-width: 0; }
+  .sc-apps small { font-size: 12px; color: var(--ink-faint, #8f88b8); }
+  .sc-apps a[aria-current] img { outline: 2px solid var(--aurora-violet, #a99cff); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -167,6 +177,16 @@ TEMPLATE = """<!doctype html>
       <a href="delete-account.html">刪除帳號</a>
       <a href="mailto:service.softchip@gmail.com">聯絡我們</a>
     </nav>
+    <section class="sc-apps" aria-label="Softchip 的 App">
+      <p class="sc-apps-title">Softchip 的 App</p>
+      <ul>
+      <li><a href="https://eternalcourt.web.app/"><img src="img/apps/theone.png" alt="" width="48" height="48" loading="lazy"><span>THE ONE<small>AI 辯論庭</small></span></a></li>
+      <li><a href="./" aria-current="page"><img src="img/apps/moodwhisper.png" alt="" width="48" height="48" loading="lazy"><span>城市低語<small>Mood Whisper</small></span></a></li>
+      <li><a href="https://onerule.web.app/"><img src="img/apps/onerule.png" alt="" width="48" height="48" loading="lazy"><span>OneRule AI<small>一句家規</small></span></a></li>
+      <li><a href="https://ailive.web.app/"><img src="img/apps/ailive.png" alt="" width="48" height="48" loading="lazy"><span>Ailive 愛賴<small>和艾婭聊天</small></span></a></li>
+      <li><a href="https://tourchip.web.app/"><img src="img/apps/tourchip.png" alt="" width="48" height="48" loading="lazy"><span>旅行團 TourChip<small>帶團集合點名</small></span></a></li>
+      </ul>
+    </section>
     © 2026 Softchip · 城市低語
   </footer>
 </main>

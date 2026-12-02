@@ -1,7 +1,6 @@
 # 2026-12-02（三）社群貼文：Softchip 的 App 家族（官網頁尾圖示列）
 
-城市低語官網（mood-whisper-f7de9.web.app）六個頁面的最底下已加上「Softchip 的 App」圖示列。
-其他四個官網由各自的專案加入中：**等它們都上線再發**，或先把「每個官網」改成「城市低語官網」。
+五個官網（THE ONE、城市低語、OneRule AI、Ailive、旅行團）的最底下都已加上「Softchip 的 App」圖示列（12/2 確認全部上線），可以直接發。
 圖：`marketing/images/softchip_apps.jpg`（1080×1350，IG 直式 4:5）。
 
 ## 貼文 1：家族介紹

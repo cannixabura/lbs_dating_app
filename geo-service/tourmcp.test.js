@@ -227,6 +227,19 @@ test('MCP：每個 IP 每小時最多 20 份草稿（驗證失敗不算）', asy
     await c.close(); await c2.close();
 });
 
+test('MCP：有 ChatGPT 使用者代碼時按代碼限流，同一個 IP 的其他人不受影響', async () => {
+    const c = await connect('4.4.4.4');
+    const call = (sub) => c.callTool({ name: 'create_tour_draft', arguments: base(), _meta: { 'openai/subject': sub } });
+    for (let i = 0; i < 20; i++) assert.equal((await call('user-a')).isError, undefined);
+    const r = await call('user-a');
+    assert.equal(r.isError, true);
+    assert.match(r.content[0].text, /Too many/);
+    assert.equal((await call('user-b')).isError, undefined); // 同 IP、不同人
+    assert.equal(run(['GET', 'tdraft_rl:4.4.4.4']), '21'); // IP 總數照算（被擋的那次不算）
+    assert.equal(run(['GET', 'tdraft_rl:s:user-a']), null); // 不存原始代碼，只存雜湊
+    await c.close();
+});
+
 test('HTTP：GET / 說明、其他路徑 404、GET /mcp 405、超過 64 KB 拒絕', async () => {
     const calls = [];
     const res = () => {

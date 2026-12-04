@@ -9,7 +9,8 @@ const tg = require('./tourgroup');
 const DRAFT_LENGTH = tg.VOUCHER_LENGTH; // 10 碼，和團代碼同一套去掉易混字元的字母表
 const DRAFT_TTL_S = 7 * 86400;
 const DRAFT_GROUP_TTL_S = 60 * 86400;
-const RATE_MAX = 20; // 每個 IP 每小時最多建立幾份草稿
+const RATE_MAX = 20; // 每個使用者每小時最多建立幾份草稿（有 ChatGPT 匿名使用者代碼 openai/subject 就按代碼算，沒有就按 IP）
+const RATE_IP_MAX = 600; // 有使用者代碼時，同一個 IP 的總上限（ChatGPT 的請求都從 OpenAI 的伺服器發出，很多人共用 IP）
 const RATE_WINDOW_S = 3600;
 const MAX_BODY = 64 * 1024;
 const MAX_DAY_CARDS = tg.MAX_DAYS;
@@ -239,7 +240,7 @@ function clientIp(req) {
 }
 
 module.exports = {
-    DRAFT_LENGTH, DRAFT_TTL_S, DRAFT_GROUP_TTL_S, RATE_MAX, RATE_WINDOW_S, MAX_BODY, LANGS, KEY, PII_MESSAGE,
+    DRAFT_LENGTH, DRAFT_TTL_S, DRAFT_GROUP_TTL_S, RATE_MAX, RATE_IP_MAX, RATE_WINDOW_S, MAX_BODY, LANGS, KEY, PII_MESSAGE,
     isDraftCode, newDraftCode, draftLink, normLang, personalData, looksLikePhone, looksLikeRoomList,
     cleanDraft, draftEnds, draftView, shiftDraft, clientIp,
 };

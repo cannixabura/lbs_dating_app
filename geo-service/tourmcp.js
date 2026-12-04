@@ -4,6 +4,7 @@
 // 官方 SDK 只在收到請求時才載入（index.js 的其他 function 冷啟動不受影響）。
 // 計劃：tourchip/docs/chatgpt_app_plan.md
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const td = require('./tourdraft');
@@ -180,12 +181,20 @@ function create(d) {
             return shown(code, draft, 'Here is');
         }
         if (name === 'create_tour_draft') {
-            const rlKey = td.KEY.rl(ctx.ip);
-            const n = Number(await d.cmd(['INCR', rlKey]));
-            if (n === 1) await d.cmd(['EXPIRE', rlKey, String(td.RATE_WINDOW_S)]);
-            if (n > td.RATE_MAX) return fail('Too many drafts from this network in the last hour; try again later. ／ 這一小時建立太多草稿了，請稍後再試。');
+            // 有 ChatGPT 匿名使用者代碼就按代碼限流（只存雜湊），同一個 IP 另有較寬的總上限
+            const limits = ctx.subject
+                ? [[td.KEY.rl('s:' + crypto.createHash('sha256').update(String(ctx.subject)).digest('hex').slice(0, 24)), td.RATE_MAX], [td.KEY.rl(ctx.ip), td.RATE_IP_MAX]]
+                : [[td.KEY.rl(ctx.ip), td.RATE_MAX]];
+            const counted = [];
+            const undo = () => Promise.all(counted.map((k) => d.cmd(['DECR', k]).catch(() => 0)));
+            for (const [k, max] of limits) {
+                const n = Number(await d.cmd(['INCR', k]));
+                counted.push(k);
+                if (n === 1) await d.cmd(['EXPIRE', k, String(td.RATE_WINDOW_S)]);
+                if (n > max) { await undo(); return fail('Too many drafts in the last hour; try again later. ／ 這一小時建立太多草稿了，請稍後再試。'); }
+            }
             const c = td.cleanDraft(a, now, isDisallowed);
-            if (!c.ok) { await d.cmd(['DECR', rlKey]).catch(() => 0); return fail(`${c.field}: ${c.message}`); }
+            if (!c.ok) { await undo(); return fail(`${c.field}: ${c.message}`); }
             let code = null;
             for (let i = 0; i < 5 && !code; i++) {
                 const k = td.newDraftCode();
@@ -223,7 +232,8 @@ function create(d) {
         server.setRequestHandler(T.ListToolsRequestSchema, async () => ({ tools: TOOLS }));
         server.setRequestHandler(T.CallToolRequestSchema, async (req) => {
             try {
-                return await callTool(req.params.name, req.params.arguments, ctx);
+                const sub = req.params._meta && req.params._meta['openai/subject'];
+                return await callTool(req.params.name, req.params.arguments, { ...ctx, subject: typeof sub === 'string' && sub ? sub : null });
             } catch (e) {
                 console.error('[旅行團 MCP] 工具失敗:', req.params.name, e);
                 return fail('Server error, please try again later.');

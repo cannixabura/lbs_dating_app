@@ -145,7 +145,7 @@ test('MCP：工具清單、annotations、_meta、UI 資源', async () => {
         assert.equal(t._meta['openai/outputTemplate'], 'ui://widget/tour-draft-v1.html');
         assert.deepEqual(t._meta.securitySchemes, [{ type: 'noauth' }]);
         assert.equal(typeof t.annotations.readOnlyHint, 'boolean');
-        assert.equal(t.annotations.destructiveHint, false);
+        assert.equal(t.annotations.destructiveHint, t.name === 'update_tour_draft');
         assert.equal(t.annotations.openWorldHint, false);
         assert.ok(t._meta['openai/toolInvocation/invoking'].length <= 64);
         assert.match(t.description + (t.name === 'get_tour_draft' ? ' personal' : ''), /personal/i);

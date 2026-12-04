@@ -101,7 +101,7 @@ const TOOLS = [
             + 'Send the complete itinerary again, not just the change. Drafts that were already used to create a group cannot be changed. ' + NO_PII,
         inputSchema: { type: 'object', additionalProperties: false, required: ['code', 'name', 'start', 'days'], properties: { code: CODE_PROP, ...DRAFT_PROPS } },
         outputSchema: VIEW_SCHEMA,
-        annotations: { title: '修改旅行團草稿', readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+        annotations: { title: '修改旅行團草稿', readOnlyHint: false, destructiveHint: true, openWorldHint: false, idempotentHint: true },
         _meta: uiMeta('正在更新草稿…', '草稿更新好了'),
     },
     {

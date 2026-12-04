@@ -80,7 +80,7 @@ function personalData(text, { lenient = false } = {}) {
 // ---------- 驗證 ----------
 const err = (code, field, message) => ({ ok: false, code, field, message });
 const PII_MESSAGE = 'Personal data is not accepted here (traveller names, phone numbers, emails, passport/ID numbers, rooming lists). '
-    + 'Remove it and try again. Tell the user: after creating the group in the TourChip app, they can import the rooming list there with Aiya (艾婭匯入). '
+    + 'The draft was not saved. After the group is created in the TourChip app, the rooming list can be imported there with Aiya (艾婭匯入). '
     + '／ 這裡不收旅客個資（姓名、電話、Email、護照、分房表），請拿掉後再試；分房表請開團後在旅行團 App 用「艾婭匯入」。';
 
 const dateRange = (start, days) => ({ lo: start, hi: tg.addDays(start, days - 1) });

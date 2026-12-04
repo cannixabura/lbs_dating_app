@@ -85,7 +85,7 @@ const TOOLS = [
         title: '用旅行團開團（草稿）',
         description: 'For tour leaders, tour guides and local guides: turn an itinerary into a TourChip (旅行團) group draft and show a group card with a QR code. '
             + 'The leader then opens the link on their phone and the TourChip app creates the group (with meeting points and daily info) from the draft. '
-            + 'ChatGPT cannot create the group directly. Every meeting point must include its local IANA time zone (e.g. Taipei stops Asia/Taipei, Tokyo stops Asia/Tokyo). '
+            + 'The group itself is created in the app, not in the conversation. Every meeting point must include its local IANA time zone (e.g. Taipei stops Asia/Taipei, Tokyo stops Asia/Tokyo). '
             + 'Dissolve time is 23:59 of the last day in the last meeting point\'s time zone. ' + NO_PII
             + ' Validation errors name the field that needs a change.',
         inputSchema: { type: 'object', additionalProperties: false, required: ['name', 'start', 'days'], properties: DRAFT_PROPS },
@@ -164,7 +164,7 @@ function create(d) {
                 text: `${verb} TourChip draft ${code}: "${view.name}", ${view.start} → ${view.end} (${view.days} days), ${stopsN} meeting point(s), ${daysN} day card(s). `
                     + (used
                         ? 'This draft was already used to create a group in the app.'
-                        : `Ask the user to open ${view.link} on their phone (or scan the QR code on the card) to create the group in the TourChip app. The draft expires in 7 days.`),
+                        : `The leader can open ${view.link} on their phone (or scan the QR code on the card) to create the group in the TourChip app. The draft expires in 7 days.`),
             }],
             _meta: { qrSvg: svg },
         };
@@ -176,7 +176,7 @@ function create(d) {
         if (name === 'get_tour_draft') {
             const code = String(a.code || '').trim().toUpperCase();
             const draft = await load(code);
-            if (!draft) return fail('Draft not found or expired (drafts last 7 days). Create a new one with create_tour_draft. ／ 找不到草稿或已過期（7 天），請重新建立。');
+            if (!draft) return fail('Draft not found or expired (drafts last 7 days). A new draft can be created with create_tour_draft. ／ 找不到草稿或已過期（7 天），請重新建立。');
             return shown(code, draft, 'Here is');
         }
         if (name === 'create_tour_draft') {
@@ -199,7 +199,7 @@ function create(d) {
         if (name === 'update_tour_draft') {
             const code = String(a.code || '').trim().toUpperCase();
             const old = await load(code);
-            if (!old) return fail('Draft not found or expired (drafts last 7 days). Create a new one with create_tour_draft. ／ 找不到草稿或已過期，請重新建立。');
+            if (!old) return fail('Draft not found or expired (drafts last 7 days). A new draft can be created with create_tour_draft. ／ 找不到草稿或已過期，請重新建立。');
             if (old.status === 'claimed') return fail('This draft was already used to create a group; change the itinerary in the TourChip app instead. ／ 這份草稿已經開團了，請在旅行團 App 裡修改行程。');
             const c = td.cleanDraft(a, now, isDisallowed);
             if (!c.ok) return fail(`${c.field}: ${c.message}`);
@@ -217,8 +217,8 @@ function create(d) {
         const T = require('@modelcontextprotocol/sdk/types.js');
         const server = new Server(SERVER_INFO, {
             capabilities: { tools: {}, resources: {} },
-            instructions: 'TourChip (旅行團) is a free app for tour leaders to gather their group: meeting calls, roll call, itinerary in local time. '
-                + 'Use create_tour_draft when a leader wants to turn an itinerary into a TourChip group; then tell them to open the link on their phone. ' + NO_PII,
+            instructions: 'TourChip (旅行團) is a mobile app for tour leaders to gather their group: meeting calls, roll call, itinerary in local time. '
+                + 'create_tour_draft turns an itinerary into a TourChip group draft; the leader opens the draft link on their phone to create the group. ' + NO_PII,
         });
         server.setRequestHandler(T.ListToolsRequestSchema, async () => ({ tools: TOOLS }));
         server.setRequestHandler(T.CallToolRequestSchema, async (req) => {

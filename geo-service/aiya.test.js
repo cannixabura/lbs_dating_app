@@ -364,11 +364,18 @@ test('景點介紹：名稱、座標、快取鍵、解析', () => {
     const k = aiya.SPOT_KEY.intro('zh-Hant', '淺草寺', 35.71, 139.8);
     assert.strictEqual(k, aiya.SPOT_KEY.intro('zh-Hant', '淺草寺', 35.71, 139.8));
     assert.notStrictEqual(k, aiya.SPOT_KEY.intro('ja', '淺草寺', 35.71, 139.8));
-    assert.ok(k.startsWith('aiya_spot2:zh-Hant:'));
+    assert.ok(k.startsWith('aiya_spot3:zh-Hant:'));
     assert.deepStrictEqual(aiya.parseSpot('{"known":false,"title":"大廳","intro":"x"}'), { known: false, title: '大廳', intro: '' });
     assert.strictEqual(aiya.parseSpot('{"known":true,"title":"淺草寺","intro":"  東京最古老的寺廟, 建於628年。 "}').intro, '東京最古老的寺廟，建於628年。');
     assert.strictEqual(aiya.parseSpot('{"known":true,"title":"x","intro":""}'), null);
     assert.strictEqual(aiya.parseSpot('oops'), null);
+    // 太長時不在字中間切斷
+    const long = 'Es el templo más antiguo de la ciudad. '.repeat(12) + 'Un detalle curioso';
+    const clipped = aiya.parseSpot(JSON.stringify({ known: true, title: 'x', intro: long })).intro;
+    assert.ok(clipped.length <= 320 && clipped.endsWith('ciudad.'), clipped);
+    assert.strictEqual(aiya.clipAtBoundary('짧은 문장입니다.', 320), '짧은 문장입니다.');
+    assert.ok(aiya.clipAtBoundary('palabra '.repeat(60), 50).endsWith('palabra…'));
+    assert.strictEqual(aiya.clipAtBoundary('一二三四五六七八九十', 5), '一二三四五…');
     assert.ok(aiya.spotRequest({ name: '淺草寺', lat: 35.71, lng: 139.8, lang: 'ja' }).includes('Japanese'));
 });
 

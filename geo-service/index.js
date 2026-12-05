@@ -2388,7 +2388,8 @@ exports.aiya = onRequest({ region: "asia-southeast1", secrets: [...UPSTASH_SECRE
         try {
           const response = await claude().messages.create({
             model: aiya.MODEL,
-            max_tokens: 700,
+            // Haiku 5.5 預設會思考，思考也算在 max_tokens 裡；700 太少，韓文、西文等較長的語言常被截斷成壞掉的 JSON
+            max_tokens: 4000,
             output_config: { effort: "low", format: { type: "json_schema", schema: aiya.SPOT_SCHEMA } },
             system: [{ type: "text", text: aiya.SPOT_PROMPT, cache_control: { type: "ephemeral" } }],
             messages: [{ role: "user", content: aiya.spotRequest({ name, lat, lng, lang }) }],
@@ -2397,6 +2398,7 @@ exports.aiya = onRequest({ region: "asia-southeast1", secrets: [...UPSTASH_SECRE
           sendUpstashPipeline([["INCRBY", aiya.SPOT_KEY.budget(day), String(cost)], ["EXPIRE", aiya.SPOT_KEY.budget(day), "172800"]]).catch((e) => console.warn("aiya spot budget:", e.message));
           const textBlock = response.stop_reason === "refusal" ? null : response.content.find((b) => b.type === "text");
           spot = aiya.parseSpot(textBlock && textBlock.text);
+          if (!spot) console.warn("aiya spot unparsed:", lang, response.stop_reason, response.usage && response.usage.output_tokens);
         } catch (e) {
           console.error("aiya spot failed:", e && e.status, e && e.message);
         }

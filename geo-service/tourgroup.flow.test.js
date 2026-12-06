@@ -230,7 +230,7 @@ test('同團互相看得到：同意後分享位置、氣泡、私訊、封鎖�
     assert.equal(r.success, true);
     assert.deepEqual(pushes[0].uids, ['a1']);
     assert.equal(pushes[0].data.type, 'tgroup_msg');
-    assert.equal(pushes[0].body, `${(await call('b1', 'status')).group.myNo} 號：我在大廳`);
+    assert.equal(pushes[0].body, `#${(await call('b1', 'status')).group.myNo}：我在大廳`);
     assert.equal((await call('a1', 'status')).group.messages[0].text, '我在大廳');
     assert.equal((await call('b1', 'status')).group.messages[0].mine, true);
     assert.equal((await call('b1', 'msg', { to: 'a1', text: '髒話' })).code, 'filtered');

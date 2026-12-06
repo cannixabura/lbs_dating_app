@@ -770,7 +770,7 @@ function create(d) {
                 ]);
                 const me = list.find((m) => m.uid === uid);
                 const prof = parseProfile(await d.cmd(['HGET', tg.KEY.profile, uid]));
-                const who = prof.name ? `${prof.name}：` : `${me ? me.no : '?'} 號：`;
+                const who = prof.name ? `${prof.name}：` : `#${me ? me.no : '?'}：`; // 「#3：」各語言都看得懂（訊息本身是使用者寫的，不會被翻譯）
                 await push([to], title(g), `${who}${made.msg.text}`, { type: 'tgroup_msg', code, from: uid });
                 return ok({ sent: made.msg.id });
             }

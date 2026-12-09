@@ -148,7 +148,8 @@ test('MCP：工具清單、annotations、_meta、UI 資源', async () => {
         assert.equal(t.annotations.destructiveHint, t.name === 'update_tour_draft');
         assert.equal(t.annotations.openWorldHint, false);
         assert.ok(t._meta['openai/toolInvocation/invoking'].length <= 64);
-        assert.match(t.description + (t.name === 'get_tour_draft' ? ' personal' : ''), /personal/i);
+        assert.match(t.description, /personal/i);
+        assert.equal(JSON.stringify(t.inputSchema).includes('"code"'), false); // 不再用草稿代碼存取
     }
     assert.equal(tools.find((t) => t.name === 'get_tour_draft').annotations.readOnlyHint, true);
     assert.equal(tools.find((t) => t.name === 'create_tour_draft').annotations.readOnlyHint, false);
@@ -162,53 +163,64 @@ test('MCP：工具清單、annotations、_meta、UI 資源', async () => {
     await c.close();
 });
 
-test('MCP：建立 → 讀取 → 修改 → 錯誤 → 到期；Redis 只寫 tdraft 開頭', async () => {
+test('MCP：建立 → 讀取 → 修改 → 錯誤 → 到期；Redis 只寫 tdraft 開頭；代碼與連結不給模型', async () => {
     const c = await connect('1.1.1.1');
-    let r = await c.callTool({ name: 'create_tour_draft', arguments: base() });
+    const call = (name, args, sub = 'user-owner') => c.callTool({ name, arguments: args, ...(sub ? { _meta: { 'openai/subject': sub } } : {}) });
+    let r = await call('create_tour_draft', base());
     assert.equal(r.isError, undefined, JSON.stringify(r.content));
     const v = r.structuredContent;
-    assert.ok(td.isDraftCode(v.code));
+    const code = r._meta.code;
+    assert.ok(td.isDraftCode(code));
+    assert.equal(r._meta.link, `https://tourchip.web.app/d/${code}`);
+    assert.equal(v.code, undefined);
+    assert.equal(v.link, undefined);
     assert.equal(v.stops.length, 3);
     assert.equal(v.stops[0].time, '07:30');
     assert.equal(v.ends.tz, 'Asia/Tokyo');
-    assert.equal(r._meta.qrSvg, `<svg data-link="https://tourchip.web.app/d/${v.code}"></svg>`);
-    assert.match(r.content[0].text, /open https:\/\/tourchip\.web\.app\/d\//);
-    assert.equal(JSON.stringify(r.structuredContent).includes('svg'), false); // QR 只給 widget
-    assert.ok(run(['GET', `tdraft:${v.code}`]));
+    assert.equal(r._meta.qrSvg, `<svg data-link="https://tourchip.web.app/d/${code}"></svg>`);
+    // 模型看得到的 structuredContent 與文字都不含草稿代碼、連結、QR
+    const toModel = JSON.stringify(r.structuredContent) + JSON.stringify(r.content);
+    assert.equal(toModel.includes(code), false);
+    assert.equal(/tourchip\.web\.app|svg/.test(toModel), false);
+    const draft = JSON.parse(run(['GET', `tdraft:${code}`]));
+    assert.match(draft.owner, /^[0-9a-f]{24}$/); // 只存雜湊
+    assert.equal(run(['GET', `tdraft_own:${draft.owner}`]), code);
     assert.equal(run(['HGET', 'tdraft_stats', 'created']), '1');
 
-    r = await c.callTool({ name: 'get_tour_draft', arguments: { code: v.code.toLowerCase() } });
+    r = await call('get_tour_draft', {});
     assert.equal(r.structuredContent.name, '東京賞楓五日團');
+    assert.equal(r._meta.code, code);
+    // 別的 ChatGPT 使用者、沒有使用者代碼：都看不到也改不了
+    assert.equal((await call('get_tour_draft', {}, 'user-b')).isError, true);
+    assert.equal((await call('get_tour_draft', {}, null)).isError, true);
+    assert.equal((await call('update_tour_draft', base(), 'user-b')).isError, true);
 
     // 第三天改成 9:30 集合
     const next = base();
     next.stops[2].time = '09:30';
-    r = await c.callTool({ name: 'update_tour_draft', arguments: { code: v.code, ...next } });
+    r = await call('update_tour_draft', next);
     assert.equal(r.structuredContent.stops[2].time, '09:30');
-    assert.equal(r.structuredContent.code, v.code);
+    assert.equal(r._meta.code, code);
     assert.equal(run(['HGET', 'tdraft_stats', 'updated']), '1');
 
     // 錯誤回給模型看（isError + 指出哪個欄位）
-    r = await c.callTool({ name: 'create_tour_draft', arguments: { ...base(), stops: [{ date: '2026-12-10', time: '07:30', tz: 'Taipei', place: 'x' }] } });
+    r = await call('create_tour_draft', { ...base(), stops: [{ date: '2026-12-10', time: '07:30', tz: 'Taipei', place: 'x' }] });
     assert.equal(r.isError, true);
     assert.match(r.content[0].text, /stops\[0\]\.tz/);
-    r = await c.callTool({ name: 'create_tour_draft', arguments: { ...base(), day_cards: [{ date: '2026-12-10', note: '旅客名單：王小明 0912345678' }] } });
+    r = await call('create_tour_draft', { ...base(), day_cards: [{ date: '2026-12-10', note: '旅客名單：王小明 0912345678' }] });
     assert.equal(r.isError, true);
     assert.match(r.content[0].text, /Aiya|艾婭/);
-    r = await c.callTool({ name: 'update_tour_draft', arguments: { code: 'ZZZZZZZZZZ', ...base() } });
-    assert.equal(r.isError, true);
-    r = await c.callTool({ name: 'get_tour_draft', arguments: { code: 'not-a-code' } });
-    assert.equal(r.isError, true);
+    assert.equal((await call('get_tour_draft', {})).structuredContent.stops[2].time, '09:30'); // 失敗的建立不影響原草稿
 
     // 已經認領的草稿不能改
-    run(['SET', `tdraft:${v.code}`, JSON.stringify({ ...JSON.parse(run(['GET', `tdraft:${v.code}`])), status: 'claimed' })]);
-    r = await c.callTool({ name: 'update_tour_draft', arguments: { code: v.code, ...base() } });
+    run(['SET', `tdraft:${code}`, JSON.stringify({ ...JSON.parse(run(['GET', `tdraft:${code}`])), status: 'claimed' })]);
+    r = await call('update_tour_draft', base());
     assert.equal(r.isError, true);
-    r = await c.callTool({ name: 'get_tour_draft', arguments: { code: v.code } });
+    r = await call('get_tour_draft', {});
     assert.equal(r.structuredContent.status, 'claimed');
     // 7 天後（迷你 Redis 不會自己過期：模擬 key 消失）
-    run(['DEL', `tdraft:${v.code}`]);
-    r = await c.callTool({ name: 'get_tour_draft', arguments: { code: v.code } });
+    run(['DEL', `tdraft:${code}`]);
+    r = await call('get_tour_draft', {});
     assert.equal(r.isError, true);
     assert.match(r.content[0].text, /expired/);
     await c.close();

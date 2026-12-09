@@ -59,17 +59,16 @@ const DRAFT_PROPS = {
     stops: { type: 'array', maxItems: 60, items: STOP_SCHEMA, description: 'Meeting points (集合點) with explicit clock times. Each needs its local IANA time zone.' },
     day_cards: { type: 'array', maxItems: 30, items: DAY_SCHEMA, description: 'Optional per-day info: notes and hotel.' },
 };
-const CODE_PROP = { type: 'string', description: 'The 10-character draft code returned by create_tour_draft.' };
 
 const VIEW_SCHEMA = {
     type: 'object',
     properties: {
-        code: { type: 'string' }, name: { type: 'string' }, start: { type: 'string' }, end: { type: 'string' }, days: { type: 'integer' },
+        name: { type: 'string' }, start: { type: 'string' }, end: { type: 'string' }, days: { type: 'integer' },
         subs: { type: 'array', items: { type: 'string' } }, lang: { type: 'string' },
         stops: { type: 'array', items: { type: 'object' } }, day_cards: { type: 'array', items: { type: 'object' } },
-        ends: { type: 'object' }, link: { type: 'string' }, expires_at: { type: 'string' }, status: { type: 'string' },
+        ends: { type: 'object' }, expires_at: { type: 'string' }, status: { type: 'string' },
     },
-    required: ['code', 'name', 'start', 'days', 'link', 'status'],
+    required: ['name', 'start', 'days', 'status'],
 };
 
 const uiMeta = (invoking, invoked) => ({
@@ -85,7 +84,7 @@ const TOOLS = [
         name: 'create_tour_draft',
         title: '用旅行團開團（草稿）',
         description: 'For tour leaders, tour guides and local guides: turn an itinerary into a TourChip (旅行團) group draft and show a group card with a QR code. '
-            + 'The leader then opens the link on their phone and the TourChip app creates the group (with meeting points and daily info) from the draft. '
+            + 'The leader then scans the QR code (or taps the button) on the card with their phone and the TourChip app creates the group (with meeting points and daily info) from the draft. '
             + 'The group itself is created in the app, not in the conversation. Every meeting point must include its local IANA time zone (e.g. Taipei stops Asia/Taipei, Tokyo stops Asia/Tokyo). '
             + 'Dissolve time is 23:59 of the last day in the last meeting point\'s time zone. ' + NO_PII
             + ' Validation errors name the field that needs a change.',
@@ -97,9 +96,9 @@ const TOOLS = [
     {
         name: 'update_tour_draft',
         title: '修改旅行團草稿',
-        description: 'Replace the whole content of an existing TourChip group draft (by its code), e.g. change dates or a meeting time, add meeting points, then show the updated card. '
-            + 'Send the complete itinerary again, not just the change. Drafts that were already used to create a group cannot be changed. ' + NO_PII,
-        inputSchema: { type: 'object', additionalProperties: false, required: ['code', 'name', 'start', 'days'], properties: { code: CODE_PROP, ...DRAFT_PROPS } },
+        description: 'Replace the whole content of the most recent TourChip group draft created by this same ChatGPT user, e.g. change dates or a meeting time, add meeting points, then show the updated card. '
+            + 'Send the complete itinerary again, not just the change. Drafts that were already used to create a group cannot be changed. Only the user who created the draft can change it. ' + NO_PII,
+        inputSchema: { type: 'object', additionalProperties: false, required: ['name', 'start', 'days'], properties: DRAFT_PROPS },
         outputSchema: VIEW_SCHEMA,
         annotations: { title: '修改旅行團草稿', readOnlyHint: false, destructiveHint: true, openWorldHint: false, idempotentHint: true },
         _meta: uiMeta('正在更新草稿…', '草稿更新好了'),
@@ -107,8 +106,9 @@ const TOOLS = [
     {
         name: 'get_tour_draft',
         title: '查看旅行團草稿',
-        description: 'Read a TourChip group draft by its 10-character code and show its card (meeting points, daily info, link, whether it was already used).',
-        inputSchema: { type: 'object', additionalProperties: false, required: ['code'], properties: { code: CODE_PROP } },
+        description: 'Show the card of the most recent TourChip group draft created by this same ChatGPT user (meeting points, daily info, whether it was already used). '
+            + 'Only the user who created the draft can see it; it contains itinerary content only, no personal data.',
+        inputSchema: { type: 'object', additionalProperties: false, properties: {} },
         outputSchema: VIEW_SCHEMA,
         annotations: { title: '查看旅行團草稿', readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
         _meta: uiMeta('正在讀取草稿…', '草稿在這裡'),
@@ -152,22 +152,34 @@ function create(d) {
 
     const fail = (message) => ({ isError: true, content: [{ type: 'text', text: message }] });
 
+    // 草稿只綁在建立它的 ChatGPT 使用者（openai/subject 的雜湊）；沒有這個代碼就不能讀、改
+    const ownerOf = (subject) => (subject ? crypto.createHash('sha256').update(String(subject)).digest('hex').slice(0, 24) : null);
+    const NOT_FOUND = 'No draft from you was found, or it expired (drafts last 7 days). A new draft can be created with create_tour_draft. ／ 找不到你建立的草稿或已過期（7 天），請重新建立。';
+    async function mine(subject) {
+        const h = ownerOf(subject);
+        if (!h) return null;
+        const code = await d.cmd(['GET', td.KEY.own(h)]);
+        const draft = code ? await load(code) : null;
+        return draft && draft.owner === h ? { code, draft, h } : null;
+    }
+
+    // 回給 ChatGPT（模型看得到）的內容不含草稿代碼與連結；代碼、連結、QR code 只放在 _meta，給團卡畫面用
     async function shown(code, draft, verb) {
-        const view = td.draftView(code, draft);
+        const { code: _code, link, ...view } = td.draftView(code, draft);
         let svg = '';
-        try { svg = await qrSvg(view.link); } catch (e) { console.warn('[旅行團 MCP] QR code 失敗:', e.message); }
+        try { svg = await qrSvg(link); } catch (e) { console.warn('[旅行團 MCP] QR code 失敗:', e.message); }
         const stopsN = view.stops.length, daysN = view.day_cards.length;
         const used = view.status === 'claimed';
         return {
             structuredContent: view,
             content: [{
                 type: 'text',
-                text: `${verb} TourChip draft ${code}: "${view.name}", ${view.start} → ${view.end} (${view.days} days), ${stopsN} meeting point(s), ${daysN} day card(s). `
+                text: `${verb} TourChip draft "${view.name}", ${view.start} → ${view.end} (${view.days} days), ${stopsN} meeting point(s), ${daysN} day card(s). `
                     + (used
                         ? 'This draft was already used to create a group in the app.'
-                        : `The leader can open ${view.link} on their phone (or scan the QR code on the card) to create the group in the TourChip app. The draft expires in 7 days.`),
+                        : 'The leader can scan the QR code on the card with their phone (or tap the button on the card) to create the group in the TourChip app. The draft expires in 7 days.'),
             }],
-            _meta: { qrSvg: svg },
+            _meta: { qrSvg: svg, link, code },
         };
     }
 
@@ -175,15 +187,15 @@ function create(d) {
         const now = clock();
         const a = args || {};
         if (name === 'get_tour_draft') {
-            const code = String(a.code || '').trim().toUpperCase();
-            const draft = await load(code);
-            if (!draft) return fail('Draft not found or expired (drafts last 7 days). A new draft can be created with create_tour_draft. ／ 找不到草稿或已過期（7 天），請重新建立。');
-            return shown(code, draft, 'Here is');
+            const m = await mine(ctx.subject);
+            if (!m) return fail(NOT_FOUND);
+            return shown(m.code, m.draft, 'Here is');
         }
         if (name === 'create_tour_draft') {
             // 有 ChatGPT 匿名使用者代碼就按代碼限流（只存雜湊），同一個 IP 另有較寬的總上限
-            const limits = ctx.subject
-                ? [[td.KEY.rl('s:' + crypto.createHash('sha256').update(String(ctx.subject)).digest('hex').slice(0, 24)), td.RATE_MAX], [td.KEY.rl(ctx.ip), td.RATE_IP_MAX]]
+            const owner = ownerOf(ctx.subject);
+            const limits = owner
+                ? [[td.KEY.rl('s:' + owner), td.RATE_MAX], [td.KEY.rl(ctx.ip), td.RATE_IP_MAX]]
                 : [[td.KEY.rl(ctx.ip), td.RATE_MAX]];
             const counted = [];
             const undo = () => Promise.all(counted.map((k) => d.cmd(['DECR', k]).catch(() => 0)));
@@ -198,22 +210,24 @@ function create(d) {
             let code = null;
             for (let i = 0; i < 5 && !code; i++) {
                 const k = td.newDraftCode();
-                const draft = { ...c.draft, createdAt: now, updatedAt: now, status: 'pending', group: null };
+                const draft = { ...c.draft, owner, createdAt: now, updatedAt: now, status: 'pending', group: null };
                 if ((await d.cmd(['SET', td.KEY.draft(k), JSON.stringify(draft), 'NX', 'EX', String(td.DRAFT_TTL_S)])) === 'OK') code = k;
             }
             if (!code) return fail('Could not save the draft, please try again.');
+            if (owner) await d.cmd(['SET', td.KEY.own(owner), code, 'EX', String(td.DRAFT_TTL_S)]);
             await d.cmd(['HINCRBY', td.KEY.stats, 'created', '1']).catch(() => 0);
             return shown(code, await load(code), 'Created');
         }
         if (name === 'update_tour_draft') {
-            const code = String(a.code || '').trim().toUpperCase();
-            const old = await load(code);
-            if (!old) return fail('Draft not found or expired (drafts last 7 days). A new draft can be created with create_tour_draft. ／ 找不到草稿或已過期，請重新建立。');
+            const m = await mine(ctx.subject);
+            if (!m) return fail(NOT_FOUND);
+            const { code, draft: old } = m;
             if (old.status === 'claimed') return fail('This draft was already used to create a group; change the itinerary in the TourChip app instead. ／ 這份草稿已經開團了，請在旅行團 App 裡修改行程。');
             const c = td.cleanDraft(a, now, isDisallowed);
             if (!c.ok) return fail(`${c.field}: ${c.message}`);
-            const draft = { ...c.draft, createdAt: old.createdAt, updatedAt: now, status: 'pending', group: null };
+            const draft = { ...c.draft, owner: m.h, createdAt: old.createdAt, updatedAt: now, status: 'pending', group: null };
             await d.cmd(['SET', td.KEY.draft(code), JSON.stringify(draft), 'EX', String(td.DRAFT_TTL_S)]);
+            await d.cmd(['EXPIRE', td.KEY.own(m.h), String(td.DRAFT_TTL_S)]);
             await d.cmd(['HINCRBY', td.KEY.stats, 'updated', '1']).catch(() => 0);
             return shown(code, draft, 'Updated');
         }
@@ -227,7 +241,7 @@ function create(d) {
         const server = new Server(SERVER_INFO, {
             capabilities: { tools: {}, resources: {} },
             instructions: 'TourChip (旅行團) is a mobile app for tour leaders to gather their group: meeting calls, roll call, itinerary in local time. '
-                + 'create_tour_draft turns an itinerary into a TourChip group draft; the leader opens the draft link on their phone to create the group. ' + NO_PII,
+                + 'create_tour_draft turns an itinerary into a TourChip group draft; the leader scans the QR code on the card with their phone to create the group. ' + NO_PII,
         });
         server.setRequestHandler(T.ListToolsRequestSchema, async () => ({ tools: TOOLS }));
         server.setRequestHandler(T.CallToolRequestSchema, async (req) => {

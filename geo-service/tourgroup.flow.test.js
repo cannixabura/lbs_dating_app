@@ -627,8 +627,8 @@ test('ChatGPT 草稿：draft_get 預覽 → create 帶 draft 開團（集合點�
             { date: '2026-12-14', time: '10:00', tz: 'Asia/Tokyo', place: '成田機場第一航廈' },
         ],
         day_cards: [{ date: '2026-12-10', note: '晚餐自理', hotel: { name: '新宿王子飯店', addr: '東京都新宿區歌舞伎町 1-30-1', wifi: 'PRINCE', breakfast: '06:30–09:30' } }],
-    }, { ip: '7.7.7.7' });
-    const dcode = made.structuredContent.code;
+    }, { ip: '7.7.7.7', subject: 'gpt-user' });
+    const dcode = made._meta.code;
 
     // 預覽：不存在、格式不對 → draft_expired
     assert.equal((await call('dh', 'draft_get', { code: 'ZZZZZZZZZZ' })).code, 'draft_expired');
@@ -663,10 +663,10 @@ test('ChatGPT 草稿：draft_get 預覽 → create 帶 draft 開團（集合點�
     assert.equal((await call('dh2', 'draft_get', { code: dcode })).code, 'draft_claimed');
     assert.equal((await call('dh2', 'create', { name: 'x', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10', draft: dcode })).code, 'draft_claimed');
     assert.equal((await call('dh2', 'status')).group, null);
-    assert.equal((await mcp.callTool('get_tour_draft', { code: dcode }, {})).structuredContent.status, 'claimed');
+    assert.equal((await mcp.callTool('get_tour_draft', {}, { subject: 'gpt-user' })).structuredContent.status, 'claimed');
 
     // 領隊改了出發日與分組：集合點依第幾天平移，分組依名稱對應；已經在團裡的人不能用草稿開團
-    const d2 = (await mcp.callTool('create_tour_draft', { name: '大阪', start: '2026-12-10', days: 3, subs: ['A 車'], stops: [{ date: '2026-12-11', time: '09:00', tz: 'Asia/Tokyo', place: '難波', sub: 'A 車' }] }, { ip: '7.7.7.7' })).structuredContent.code;
+    const d2 = (await mcp.callTool('create_tour_draft', { name: '大阪', start: '2026-12-10', days: 3, subs: ['A 車'], stops: [{ date: '2026-12-11', time: '09:00', tz: 'Asia/Tokyo', place: '難波', sub: 'A 車' }] }, { ip: '7.7.7.7' }))._meta.code;
     assert.equal((await call('dh', 'create', { name: '大阪', color: 'violet', days: 3, tz: 'Asia/Taipei', start: '2026-12-20', draft: d2 })).code, 'in_group');
     assert.equal(run(['GET', `tdraft_claimed:${d2}`]), null); // 被擋下的不會上鎖
     r = await call('dh3', 'create', { name: '大阪', color: 'violet', days: 3, tz: 'Asia/Taipei', start: '2026-12-20', subs: ['B 車'], draft: d2 });
@@ -674,7 +674,7 @@ test('ChatGPT 草稿：draft_get 預覽 → create 帶 draft 開團（集合點�
     assert.equal(r.group.stops[0].sub, null);
 
     // 過期：key 不見了 → draft_expired；一般開團（不帶 draft）照舊
-    const d3 = (await mcp.callTool('create_tour_draft', { name: '京都', start: '2026-12-10', days: 2 }, { ip: '7.7.7.7' })).structuredContent.code;
+    const d3 = (await mcp.callTool('create_tour_draft', { name: '京都', start: '2026-12-10', days: 2 }, { ip: '7.7.7.7' }))._meta.code;
     run(['DEL', `tdraft:${d3}`]);
     assert.equal((await call('dh4', 'create', { name: '京都', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10', draft: d3 })).code, 'draft_expired');
     assert.equal((await call('dh4', 'create', { name: '京都', color: 'violet', days: 2, tz: 'Asia/Taipei', start: '2026-12-10' })).success, true);

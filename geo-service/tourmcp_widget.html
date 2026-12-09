@@ -119,7 +119,7 @@
   function render() {
     var card = document.getElementById('card');
     card.textContent = '';
-    if (!data || !data.code) { card.appendChild(el('div', 'wait', t('loading'))); report(); return; }
+    if (!data || !data.name) { card.appendChild(el('div', 'wait', t('loading'))); report(); return; }
     var used = data.status === 'claimed';
     var top = el('div', 'top');
     top.appendChild(el('span', 'brand', 'TourChip · 旅行團'));
@@ -181,7 +181,7 @@
     }
 
     var bottom = el('div', 'bottom');
-    if (qr && !used) {
+    if (qr && !used && data.link) {
       var q = el('div', 'qr');
       q.innerHTML = qr; // 伺服器用 qrcode 套件產生的 SVG（只有路徑，沒有外部資源）
       q.setAttribute('role', 'img');
@@ -189,7 +189,7 @@
       bottom.appendChild(q);
     }
     var act = el('div', 'act');
-    if (!used) {
+    if (!used && data.link) {
       var a = el('a', 'btn', t('open'));
       a.href = data.link;
       a.target = '_blank';
@@ -200,7 +200,7 @@
     } else {
       act.appendChild(el('div', 'hint', t('usedHint')));
     }
-    act.appendChild(el('div', 'code', data.code));
+    if (data.code) act.appendChild(el('div', 'code', data.code));
     bottom.appendChild(act);
     card.appendChild(bottom);
     report();
@@ -209,9 +209,11 @@
   function apply(result) {
     if (!result) return;
     var sc = result.structuredContent || result;
-    if (!sc || !sc.code) return;
-    data = sc;
-    if (result._meta && typeof result._meta.qrSvg === 'string') qr = result._meta.qrSvg;
+    if (!sc || !sc.name) return;
+    // 草稿代碼、連結、QR code 只在 _meta（只給這個畫面，不給模型）
+    var meta = result._meta || {};
+    data = Object.assign({}, sc, { code: typeof meta.code === 'string' ? meta.code : '', link: typeof meta.link === 'string' ? meta.link : '' });
+    qr = typeof meta.qrSvg === 'string' ? meta.qrSvg : '';
     if (sc.lang) lang = normLang(sc.lang);
     document.documentElement.lang = lang;
     render();
@@ -273,7 +275,7 @@
   // ChatGPT 相容（標準沒有的才用；先檢查有沒有，不判斷主機名稱）
   function fromOpenAI() {
     var o = window.openai;
-    if (o && o.toolOutput && o.toolOutput.code) apply({ structuredContent: o.toolOutput, _meta: o.toolResponseMetadata || {} });
+    if (o && o.toolOutput && o.toolOutput.name) apply({ structuredContent: o.toolOutput, _meta: o.toolResponseMetadata || {} });
   }
   window.addEventListener('openai:set_globals', fromOpenAI);
   fromOpenAI();

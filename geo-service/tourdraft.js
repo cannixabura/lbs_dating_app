@@ -21,6 +21,7 @@ const KEY = {
     draft: (code) => `tdraft:${code}`,
     claimed: (code) => `tdraft_claimed:${code}`, // 認領鎖：草稿代碼 → 團代碼（同一份只能開一次團）
     rl: (ip) => `tdraft_rl:${ip}`,
+    own: (h) => `tdraft_own:${h}`, // ChatGPT 匿名使用者代碼的雜湊 → 他最近一份草稿的代碼（只有本人能讀、改）
     stats: 'tdraft_stats', // hash：created、updated、opened、claimed
     group: (code) => `tdraft_group:${code}`, // 團代碼 → 草稿代碼（評估用）
 };
